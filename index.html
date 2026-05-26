@@ -1,0 +1,2187 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="theme-color" content="#080a08"/>
+<link rel="manifest" href="manifest.json"/>
+<title>Mood Golf</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet"></noscript>
+<style>
+/* ═══════════════════════════════════════════════════
+   MOOD GOLF — CSS Style "GoGolfing" v3.0
+   Fond clair · Photos · Glassmorphism · Cartes blanches
+   ═══════════════════════════════════════════════════ */
+
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{
+  height:100%;
+  background:#f0f4f0;
+  overflow:hidden;
+  -webkit-text-size-adjust:100%;
+  font-family:'Poppins',Inter,-apple-system,BlinkMacSystemFont,sans-serif;
+  color:#1a2e1a;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* Import Poppins */
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap');
+
+:root{
+  --g:#2d7a3e;          /* Vert foncé — textes, accents */
+  --g2:#4caf60;         /* Vert moyen */
+  --g-light:#e8f5e9;    /* Vert très clair — fond */
+  --g-mid:#c8e6c9;      /* Vert clair — bordures */
+  --bg:#f0f4f0;
+  --white:#ffffff;
+  --card:#ffffff;
+  --s:rgba(255,255,255,.65);  /* Glass */
+  --s2:rgba(255,255,255,.85);
+  --b:rgba(0,0,0,.07);
+  --b2:rgba(0,0,0,.12);
+  --text:#1a2e1a;
+  --text2:#4a6a4a;
+  --text3:#7a9a7a;
+  --gold:#c9a84c;
+  --red:#e53935;
+  --red-dim:rgba(229,57,53,.08);
+  --touch-min:48px;
+  --radius:16px;
+  --radius-sm:10px;
+  --radius-pill:100px;
+  --shadow:0 4px 20px rgba(0,0,0,.1);
+  --shadow-sm:0 2px 8px rgba(0,0,0,.08);
+}
+
+/* ─── STRUCTURE ─────────────────────────────────── */
+#app{
+  display:flex;
+  flex-direction:column;
+  height:100dvh;
+  height:100vh;
+  background:var(--bg);
+  overflow:hidden;
+  padding-top:env(safe-area-inset-top,0px);
+}
+
+/* ─── STATUS BAR ────────────────────────────────── */
+#sb{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:10px 18px 6px;
+  flex-shrink:0;
+  background:var(--bg);
+}
+#sb-time{font-size:13px;font-weight:600;color:var(--text2);letter-spacing:.02em}
+#sb-hcp{
+  font-size:11px;
+  font-weight:700;
+  color:var(--g);
+  background:var(--g-light);
+  border:1px solid var(--g-mid);
+  border-radius:var(--radius-pill);
+  padding:4px 12px;
+  letter-spacing:.05em;
+}
+
+/* ─── SCREEN ────────────────────────────────────── */
+#screen{
+  flex:1;
+  overflow-y:auto;
+  overflow-x:hidden;
+  -webkit-overflow-scrolling:touch;
+  min-height:0;
+}
+#screen::-webkit-scrollbar{width:0}
+
+/* ─── DOTS ──────────────────────────────────────── */
+#dots{
+  display:flex;
+  justify-content:center;
+  gap:5px;
+  padding:4px 0;
+  background:var(--bg);
+  flex-shrink:0;
+}
+.dot{width:5px;height:5px;border-radius:50%;background:#c8d5c8;cursor:pointer;transition:all .25s}
+.dot.on{width:16px;border-radius:3px;background:var(--g)}
+
+/* ─── BARRE DE NAV ──────────────────────────────── */
+#tabs{
+  display:flex;
+  background:rgba(255,255,255,.92);
+  border-top:1px solid var(--g-mid);
+  backdrop-filter:blur(20px);
+  -webkit-backdrop-filter:blur(20px);
+  flex-shrink:0;
+  height:58px;
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  align-items:stretch;
+  box-shadow:0 -2px 12px rgba(0,0,0,.06);
+}
+.tab{
+  flex:1;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  gap:3px;background:none;border:none;
+  cursor:pointer;padding:0;position:relative;
+  -webkit-tap-highlight-color:transparent;
+  min-height:var(--touch-min);
+  transition:opacity .15s;
+}
+.tab:active{opacity:.6}
+.tab svg{color:#b0c8b0;transition:color .2s;width:20px;height:20px}
+.tab span{font-size:9px;color:#b0c8b0;font-weight:600;letter-spacing:.05em;text-transform:uppercase;transition:color .2s}
+.tab.on svg,.tab.on span{color:var(--g)}
+.tab.on::before{content:'';position:absolute;top:0;left:20%;right:20%;height:2.5px;background:var(--g);border-radius:0 0 3px 3px}
+
+/* ─── LOADER ────────────────────────────────────── */
+#loader{
+  position:fixed;inset:0;z-index:9999;
+  background:linear-gradient(160deg,#e8f5e9 0%,#f0f4f0 50%,#c8e6c9 100%);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  transition:opacity .6s ease;
+}
+#loader img{width:80px;height:80px;border-radius:20px;margin-bottom:24px;box-shadow:0 8px 32px rgba(45,122,62,.25)}
+#loader h1{font-size:32px;font-weight:800;letter-spacing:.3em;color:var(--g);margin-bottom:4px}
+#loader p{font-size:10px;font-weight:500;letter-spacing:.5em;color:var(--text3);margin-bottom:44px;text-transform:uppercase}
+.ldots{display:flex;gap:8px}
+.ldot{width:7px;height:7px;border-radius:50%;background:var(--g2);animation:lp 1.2s infinite}
+.ldot:nth-child(2){animation-delay:.2s}.ldot:nth-child(3){animation-delay:.4s}
+@keyframes lp{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.2;transform:scale(.65)}}
+
+/* ─── PAGE ──────────────────────────────────────── */
+.page{padding:14px 15px 80px;min-height:100%}
+.fade-in{animation:fadeIn .2s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+
+/* ─── PAGE HEADER ───────────────────────────────── */
+.ph{margin-bottom:16px}
+.ph-label{font-size:9px;font-weight:700;letter-spacing:.2em;color:var(--g);text-transform:uppercase;margin-bottom:3px}
+.ph-title{font-size:22px;font-weight:800;color:var(--text);letter-spacing:-.3px}
+
+/* ─── CARTES — STYLE GOGOLFING ──────────────────── */
+/* Card standard blanche avec shadow douce */
+.card{
+  background:var(--card);
+  border:1px solid rgba(200,230,200,.6);
+  border-radius:var(--radius);
+  padding:14px;
+  margin-bottom:10px;
+  box-shadow:var(--shadow-sm);
+}
+/* Card avec photo de fond + glassmorphism */
+.card-top{
+  background:linear-gradient(135deg,#3d8b50,#2d6a3e);
+  border:none;
+  border-radius:var(--radius);
+  padding:16px;
+  margin-bottom:10px;
+  box-shadow:var(--shadow);
+  position:relative;
+  overflow:hidden;
+}
+.card-top::before{
+  content:'';
+  position:absolute;inset:0;
+  background:url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><circle cx="150" cy="50" r="80" fill="rgba(255,255,255,0.06)"/><circle cx="30" cy="150" r="60" fill="rgba(255,255,255,0.04)"/></svg>');
+  background-size:cover;
+}
+.card-top *{color:#fff;position:relative}
+
+/* ─── BOUTONS PRINCIPAUX ─────────────────────────── */
+.btn-green{
+  width:100%;
+  background:var(--g);
+  color:#fff;
+  font-family:inherit;
+  font-size:14px;
+  font-weight:700;
+  border:none;
+  border-radius:var(--radius-pill);
+  padding:14px 24px;
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+  min-height:var(--touch-min);
+  letter-spacing:.03em;
+  box-shadow:0 4px 14px rgba(45,122,62,.35);
+  transition:transform .1s, box-shadow .1s;
+}
+.btn-green:active{transform:scale(.97);box-shadow:0 2px 8px rgba(45,122,62,.25)}
+
+.btn-ghost{
+  width:100%;
+  background:var(--white);
+  border:1.5px solid var(--g-mid);
+  color:var(--text2);
+  font-size:13px;
+  font-family:inherit;
+  font-weight:600;
+  border-radius:var(--radius-pill);
+  padding:12px 24px;
+  cursor:pointer;
+  min-height:var(--touch-min);
+  -webkit-tap-highlight-color:transparent;
+  transition:all .15s;
+}
+.btn-ghost:active{background:var(--g-light);border-color:var(--g)}
+
+/* ─── INPUTS ─────────────────────────────────────── */
+.label{font-size:9px;font-weight:700;letter-spacing:.18em;color:var(--text3);text-transform:uppercase;margin-bottom:7px}
+.txt-in{
+  width:100%;
+  background:var(--g-light);
+  border:1.5px solid var(--g-mid);
+  border-radius:var(--radius-sm);
+  padding:12px 14px;
+  font-size:14px;
+  color:var(--text);
+  font-family:inherit;
+  min-height:var(--touch-min);
+  -webkit-appearance:none;
+  transition:border-color .2s;
+}
+.txt-in:focus{outline:none;border-color:var(--g);background:#fff}
+
+/* ─── CHIPS ─────────────────────────────────────── */
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.chip{
+  padding:8px 14px;
+  border-radius:var(--radius-pill);
+  font-size:12px;font-weight:600;
+  cursor:pointer;
+  border:1.5px solid var(--g-mid);
+  background:var(--white);
+  color:var(--text2);
+  transition:all .15s;
+  min-height:36px;
+  -webkit-tap-highlight-color:transparent;
+}
+.chip.on{border-color:var(--g);background:var(--g-light);color:var(--g)}
+
+/* ─── HERO CARD ─────────────────────────────────── */
+.hero-card{
+  background:linear-gradient(135deg,#3d8b50 0%,#1e5c2e 100%);
+  border-radius:var(--radius);
+  padding:20px;
+  margin-bottom:12px;
+  box-shadow:var(--shadow);
+  position:relative;
+  overflow:hidden;
+}
+.hero-card::after{
+  content:'';position:absolute;
+  top:-30px;right:-30px;
+  width:160px;height:160px;
+  border-radius:50%;
+  background:rgba(255,255,255,.07);
+}
+.hero-card *{color:#fff}
+
+/* ─── STATS ──────────────────────────────────────── */
+.stats-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px}
+.stat-box{
+  background:var(--white);
+  border:1px solid var(--g-mid);
+  border-radius:var(--radius-sm);
+  padding:11px 8px;
+  text-align:center;
+  box-shadow:var(--shadow-sm);
+}
+.stat-val{font-size:22px;font-weight:800;color:var(--text);letter-spacing:-.5px;line-height:1}
+.stat-lbl{font-size:8px;color:var(--text3);letter-spacing:.18em;text-transform:uppercase;margin-top:3px}
+
+/* ─── QUICK GRID ─────────────────────────────────── */
+.quick-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.qbtn{
+  background:var(--white);
+  border:1px solid var(--g-mid);
+  border-radius:var(--radius);
+  padding:16px 14px;
+  cursor:pointer;text-align:left;
+  min-height:80px;
+  box-shadow:var(--shadow-sm);
+  -webkit-tap-highlight-color:transparent;
+  transition:box-shadow .15s, transform .1s;
+}
+.qbtn:active{transform:scale(.97);box-shadow:none}
+.qbtn-icon{font-size:22px;margin-bottom:8px}
+.qbtn-label{font-size:13px;font-weight:700;color:var(--text)}
+.qbtn-sub{font-size:10px;color:var(--text3);margin-top:2px}
+
+/* ─── CLUB NAME ──────────────────────────────────── */
+.club-name{font-size:48px;font-weight:800;color:var(--text);letter-spacing:-2px;line-height:1}
+
+/* ─── PROB BAR ──────────────────────────────────── */
+.prob-bar{height:6px;background:var(--g-light);border-radius:3px;overflow:hidden;margin:8px 0}
+.prob-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--g2),var(--g));transition:width .9s ease}
+
+/* ─── GRIDS ──────────────────────────────────────── */
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+
+/* ─── METRIC CHIPS ───────────────────────────────── */
+.metric{background:var(--g-light);border:1px solid var(--g-mid);border-radius:var(--radius-sm);padding:10px 8px;text-align:center}
+.metric-val{font-size:17px;font-weight:800;color:var(--text);letter-spacing:-.3px}
+.metric-lbl{font-size:7px;color:var(--text3);letter-spacing:.18em;text-transform:uppercase;margin-top:3px}
+
+/* ─── DISPERSION ─────────────────────────────────── */
+.disp-row{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:10px}
+.disp-btn{
+  background:var(--white);border:1px solid var(--g-mid);border-radius:8px;
+  padding:8px 2px;cursor:pointer;font-size:10px;font-weight:700;text-align:center;
+  min-height:36px;color:var(--text2);-webkit-tap-highlight-color:transparent;transition:all .15s;
+}
+.disp-btn.on{background:var(--g-light);border-color:var(--g);color:var(--g)}
+
+/* ─── GPS GROS CHIFFRES ──────────────────────────── */
+.gps-mid{font-size:76px;font-weight:800;color:var(--g);letter-spacing:-4px;line-height:1;text-align:center}
+.gps-sub{font-size:10px;font-weight:600;letter-spacing:.25em;color:var(--text3);text-transform:uppercase;text-align:center;margin-bottom:4px}
+.obs-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--g-light)}
+
+/* ─── TROUS ──────────────────────────────────────── */
+.hole-sel{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:12px}
+.hole-btn{
+  width:34px;height:34px;border-radius:8px;font-size:11px;font-weight:700;
+  cursor:pointer;border:1.5px solid var(--g-mid);background:var(--white);
+  color:var(--text2);transition:all .15s;-webkit-tap-highlight-color:transparent;
+  display:flex;align-items:center;justify-content:center;
+}
+.hole-btn.on{border-color:var(--g);background:var(--g-light);color:var(--g)}
+
+/* ─── BANDEAU SCORE ──────────────────────────────── */
+.bandeau{background:var(--white);border:1px solid var(--g-mid);border-radius:var(--radius);padding:14px;margin-bottom:10px;box-shadow:var(--shadow-sm)}
+.bi-grid{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:6px;margin-bottom:10px}
+.bi{text-align:center}
+.bi-v{font-size:20px;font-weight:800;color:var(--text);letter-spacing:-.5px}
+.bi-l{font-size:8px;color:var(--text3);letter-spacing:.18em;text-transform:uppercase}
+
+/* ─── SCORECARD ──────────────────────────────────── */
+.hole-row{
+  display:flex;align-items:center;padding:9px 12px;border-radius:var(--radius-sm);
+  margin-bottom:3px;border:1.5px solid transparent;cursor:pointer;transition:all .15s;min-height:44px;
+}
+.hole-row.active{border-color:var(--g);background:var(--g-light)}
+.hole-n{width:24px;font-size:12px;font-weight:700;color:var(--text2)}
+.hole-par{width:28px;font-size:10px;color:var(--text3);text-align:center}
+.hole-cr{width:28px;font-size:9px;color:var(--gold);text-align:center}
+
+/* ─── SCORE CONTROLS ─────────────────────────────── */
+.score-ctrl{display:flex;gap:5px;align-items:center;margin-left:auto}
+.sc-btn{
+  width:34px;height:34px;border-radius:8px;
+  background:var(--g-light);border:1.5px solid var(--g-mid);
+  color:var(--text);font-size:18px;font-weight:700;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  -webkit-tap-highlight-color:transparent;transition:all .1s;
+}
+.sc-btn:active{transform:scale(.88);background:var(--g);border-color:var(--g);color:#fff}
+.sc-val{
+  min-width:32px;height:34px;border-radius:8px;
+  background:var(--white);border:1px solid var(--g-mid);
+  display:flex;align-items:center;justify-content:center;
+  font-size:15px;font-weight:900;color:var(--text);
+}
+
+/* ─── BADGES ─────────────────────────────────────── */
+.badge{font-size:9px;font-weight:700;padding:3px 8px;border-radius:6px;margin-left:6px}
+
+/* ─── LISTE CLUBS ────────────────────────────────── */
+.club-row{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--g-light);min-height:var(--touch-min)}
+.club-info{flex:1}
+.club-nm{font-size:14px;font-weight:700;color:var(--text)}
+.club-dist{font-size:11px;color:var(--text3);margin-top:1px}
+.del-btn{background:var(--red-dim);border:1px solid rgba(229,57,53,.2);color:var(--red);border-radius:8px;padding:6px 10px;font-size:12px;cursor:pointer;min-height:36px;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent}
+
+/* ─── COMPÉTITION ────────────────────────────────── */
+.fmt-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px}
+.pl-row{display:flex;align-items:center;justify-content:space-between;background:var(--white);border:1px solid var(--g-mid);border-radius:var(--radius);padding:12px 14px;margin-bottom:6px;min-height:52px;box-shadow:var(--shadow-sm)}
+.rank-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--g-light);min-height:44px}
+.medal{width:24px;font-size:16px}
+.score-row-h{display:grid;grid-template-columns:22px 18px 18px 1fr 36px;gap:3px;align-items:center;padding:7px 0;border-bottom:1px solid var(--g-light);min-height:40px}
+
+/* ─── AVATAR ─────────────────────────────────────── */
+.avatar{width:72px;height:72px;border-radius:50%;border:2px solid var(--g-mid);background:var(--g-light);display:flex;align-items:center;justify-content:center;font-size:28px;overflow:hidden}
+
+/* ─── SLIDER ─────────────────────────────────────── */
+.hcp-slider{width:100%;-webkit-appearance:none;height:5px;border-radius:3px;background:var(--g-mid);outline:none}
+.hcp-slider::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:var(--g);cursor:pointer;box-shadow:0 2px 8px rgba(45,122,62,.35)}
+
+/* ─── COACH ──────────────────────────────────────── */
+.coach-tabs{display:flex;gap:6px;margin-bottom:14px}
+.coach-tab{flex:1;padding:10px 8px;border-radius:var(--radius-sm);font-size:11px;font-weight:700;cursor:pointer;border:1.5px solid var(--g-mid);background:var(--white);color:var(--text2);text-align:center;min-height:40px;-webkit-tap-highlight-color:transparent;transition:all .15s}
+.coach-tab.on{border-color:var(--g);background:var(--g-light);color:var(--g)}
+.tip-card{background:var(--white);border:1px solid var(--g-mid);border-left:3px solid var(--g);border-radius:0 var(--radius) var(--radius) 0;padding:13px 14px;margin-bottom:8px;box-shadow:var(--shadow-sm)}
+
+/* ─── ALERTES ────────────────────────────────────── */
+.alert-warn{background:rgba(255,193,7,.07);border:1px solid rgba(255,193,7,.3);border-radius:var(--radius-sm);padding:12px 14px;margin-bottom:10px;font-size:12px;color:#b8860b;line-height:1.5}
+.alert-err{background:rgba(229,57,53,.07);border:1px solid rgba(229,57,53,.2);border-radius:var(--radius-sm);padding:12px 14px;margin-bottom:10px;font-size:12px;color:var(--red);line-height:1.5}
+.alert-info{background:rgba(33,150,243,.07);border:1px solid rgba(33,150,243,.2);border-radius:var(--radius-sm);padding:12px 14px;margin-bottom:10px;font-size:12px;color:#1565c0;line-height:1.5}
+
+</style>
+</head>
+<body>
+<div id="app">
+
+  <div id="loader">
+    <img src="data:image/png;base64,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" alt="Mood Golf"/>
+    <h1>MOOD</h1>
+    <p>Golf · Caddie IA</p>
+    <div class="ldots">
+      <div class="ldot"></div>
+      <div class="ldot"></div>
+      <div class="ldot"></div>
+    </div>
+  </div>
+
+  <div id="sb">
+    <span id="sb-time">--:--</span>
+    <span id="sb-hcp">HCP --</span>
+  </div>
+
+  <div id="screen"></div>
+
+  <div id="dots"></div>
+
+  <div id="tabs">
+    <button class="tab on" data-t="home" onclick="go('home')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <span>Accueil</span></button>
+    <button class="tab" data-t="shot" onclick="go('shot')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+      <span>Coup</span></button>
+    <button class="tab" data-t="score" onclick="go('score')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+      <span>Score</span></button>
+    <button class="tab" data-t="calib" onclick="go('calib')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/></svg>
+      <span>Sac</span></button>
+    <button class="tab" data-t="comp" onclick="go('comp')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 2H6v7a6 6 0 0012 0V2z"/><path d="M6 9H4.5a2.5 2.5 0 010-5H6"/><path d="M18 9h1.5a2.5 2.5 0 000-5H18"/><path d="M4 22h16"/></svg>
+      <span>Compét.</span></button>
+    <button class="tab" data-t="gps" onclick="go('gps')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/><circle cx="12" cy="12" r="9" opacity=".3"/></svg>
+      <span>GPS</span></button>
+    <button class="tab" data-t="coach" onclick="go('coach')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+      <span>Coach</span></button>
+    <button class="tab" data-t="profile" onclick="go('profile')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span>Profil</span></button>
+  </div>
+
+</div>
+<script>
+
+
+
+
+
+
+'use strict';
+
+// ══════════════════════════════════════════════════
+// DONNÉES
+// ══════════════════════════════════════════════════
+var TABS = ['home','shot','score','calib','comp','gps','coach','profile'];
+var curTab = 'home';
+
+var CLUBS_DEF=[
+  {id:"driver",name:"Driver",avg:220,max:245,accuracy:72,trajectory:"Droite"},
+  {id:"3wood",name:"Bois 3",avg:195,max:215,accuracy:76,trajectory:"Légère fade"},
+  {id:"5wood",name:"Bois 5",avg:178,max:198,accuracy:79,trajectory:"Droite"},
+  {id:"h2",name:"Hybride 2",avg:192,max:210,accuracy:77,trajectory:"Légère draw"},
+  {id:"h3",name:"Hybride 3",avg:182,max:200,accuracy:78,trajectory:"Droite"},
+  {id:"h4",name:"Hybride 4",avg:172,max:190,accuracy:79,trajectory:"Droite"},
+  {id:"h5",name:"Hybride 5",avg:162,max:178,accuracy:80,trajectory:"Légère draw"},
+  {id:"4i",name:"Fer 4",avg:168,max:180,accuracy:74,trajectory:"Droite"},
+  {id:"5i",name:"Fer 5",avg:158,max:170,accuracy:76,trajectory:"Légère draw"},
+  {id:"6i",name:"Fer 6",avg:148,max:160,accuracy:78,trajectory:"Droite"},
+  {id:"7i",name:"Fer 7",avg:138,max:150,accuracy:81,trajectory:"Droite"},
+  {id:"8i",name:"Fer 8",avg:128,max:140,accuracy:83,trajectory:"Droite"},
+  {id:"9i",name:"Fer 9",avg:115,max:128,accuracy:85,trajectory:"Légère fade"},
+  {id:"pw",name:"Pitching W.",avg:100,max:112,accuracy:86,trajectory:"Droite"},
+  {id:"sw",name:"Sand W.",avg:80,max:92,accuracy:82,trajectory:"Haute"},
+  {id:"lw",name:"Lob W.",avg:58,max:70,accuracy:80,trajectory:"Très haute"},
+  {id:"putter",name:"Putter",avg:8,max:20,accuracy:90,trajectory:"Sol"}
+];
+
+var DEFAULT_HOLES=[
+  {par:4,index:7},{par:3,index:15},{par:5,index:3},{par:4,index:11},
+  {par:4,index:1},{par:3,index:17},{par:5,index:5},{par:4,index:9},
+  {par:4,index:13},{par:4,index:6},{par:3,index:16},{par:5,index:2},
+  {par:4,index:10},{par:4,index:4},{par:3,index:18},{par:5,index:8},
+  {par:4,index:12},{par:4,index:14}
+];
+
+// ══════════════════════════════════════════════════
+// UTILS
+// ══════════════════════════════════════════════════
+function load(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):clone(d);}catch(e){return clone(d);}}
+function persist(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+function clone(x){try{return JSON.parse(JSON.stringify(x));}catch(e){return x;}}
+function pad(n){return String(n).padStart(2,'0');}
+function e(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function ask(msg,fn){if(confirm(msg))fn();}
+
+// ══════════════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════════════
+var ST = {
+  clubs:   load('cai4_clubs', CLUBS_DEF),
+  history: load('cai4_hist',  []),
+  shot:    {distance:'', lie:'fairway', wind:'calm', temp:18, slope:0},
+  rec:     null,
+  ballPos: 'center',
+  dispersion: load('cai4_disp', {shots:[]}),
+  compAddMode: false,
+  coachTab: 'tips',
+  profEdit: false,
+  profDraft: null,
+  histFilter: 'all',
+  scoreTab: 'score',
+  gs: {
+    handicap:    load('cai4_hcp', 18),
+    scores:      load('cai4_scores', Array(18).fill('')),
+    holes:       load('cai4_holes',  DEFAULT_HOLES),
+    playerName:  load('cai4_name',   'Joueur'),
+    courseRating:load('cai4_cr',     72),
+    slopeRating: load('cai4_slope',  113),
+    history:     load('cai4_ghist',  []),
+    selectedCourseId: load('cai4_courseid', null),
+    activeHole:  0,
+    view:        'score'
+  },
+  player: load('cai4_player', {
+    firstName:'', lastName:'', handicap:18,
+    photo:null, course:'', age:null
+  })
+};
+
+var COMP = {
+  players: load('mg_comp_players', []),
+  round:   load('mg_comp_round',   null),
+  format:  load('mg_comp_format',  'stableford'),
+  holes:   load('mg_comp_holes',   18),
+  active:  load('mg_comp_active',  false)
+};
+
+var GPS = {
+  tracking: false, watchId: null,
+  pos: null, accuracy: null,
+  holeIdx: 0, error: null,
+  greenDists: null, obstacles: [], clubRec: null,
+  watching: false
+};
+
+
+var GIRONDE_COURSES;
+GIRONDE_COURSES=[
+  // ══════════════════════════════════════════════════════════════════
+  // DONNÉES OFFICIELLES — Source : Fiches FFGolf (18/05/2026)
+  // + GolfPass pour Les Étangs (scorecard multi-départs)
+  // Départ indiqué = départ de référence de la fiche FFGolf
+  // ══════════════════════════════════════════════════════════════════
+
+  // 1. CABOT BORDEAUX — LES CHÂTEAUX
+  // Fiche FFGolf 0541_01 | Départ Noirs | Par 71 | SSS 74.8 | Slope 136
+  {id:"medoc-chateaux",name:"Cabot Bordeaux — Les Châteaux",ville:"Le Pian-Médoc",
+   cr:74.8,slope:136,trous:18,par:71,longueur:6528,depart:"Noirs",source:"FFGolf + GolfPass",
+   info:"Links-style de Bill Coore (1989). Ancien hôte de l\'Open de France. Parcours vallonné avec obstacles d\'eau.",
+   holes:[
+     {n:1, par:4,hcp:9, dist:405, jaune:373,blanc:412,bleu:335,rouge:335},
+     {n:2, par:5,hcp:7, dist:527, jaune:558,blanc:576,bleu:516,rouge:476},
+     {n:3, par:4,hcp:15,dist:362, jaune:352,blanc:396,bleu:326,rouge:290},
+     {n:4, par:4,hcp:1, dist:443, jaune:433,blanc:456,bleu:400,rouge:365},
+     {n:5, par:3,hcp:13,dist:152, jaune:144,blanc:170,bleu:118,rouge:110},
+     {n:6, par:4,hcp:5, dist:414, jaune:369,blanc:406,bleu:302,rouge:302},
+     {n:7, par:4,hcp:11,dist:367, jaune:360,blanc:399,bleu:314,rouge:287},
+     {n:8, par:3,hcp:17,dist:145, jaune:142,blanc:163,bleu:115,rouge:91},
+     {n:9, par:4,hcp:3, dist:431, jaune:428,blanc:462,bleu:366,rouge:346},
+     {n:10,par:5,hcp:14,dist:464, jaune:479,blanc:507,bleu:449,rouge:449},
+     {n:11,par:4,hcp:8, dist:365, jaune:360,blanc:399,bleu:328,rouge:293},
+     {n:12,par:3,hcp:16,dist:170, jaune:149,blanc:186,bleu:122,rouge:122},
+     {n:13,par:4,hcp:6, dist:412, jaune:407,blanc:427,bleu:311,rouge:256},
+     {n:14,par:5,hcp:18,dist:477, jaune:489,blanc:535,bleu:463,rouge:428},
+     {n:15,par:4,hcp:10,dist:386, jaune:384,blanc:422,bleu:339,rouge:309},
+     {n:16,par:4,hcp:2, dist:416, jaune:427,blanc:464,bleu:398,rouge:346},
+     {n:17,par:3,hcp:12,dist:187, jaune:188,blanc:215,bleu:147,rouge:147},
+     {n:18,par:4,hcp:4, dist:405, jaune:408,blanc:443,bleu:376,rouge:362}
+   ]},
+
+  // 2. CABOT BORDEAUX — LES VIGNES
+  // Fiche FFGolf 0541_02 | Départ Blancs | Par 71 | SSS 72.7 | Slope 129
+  {id:"medoc-vignes",name:"Cabot Bordeaux — Les Vignes",ville:"Le Pian-Médoc",
+   cr:72.7,slope:129,trous:18,par:71,longueur:6161,depart:"Blancs",source:"FFGolf",
+   info:"Rod Whitman (1991). Pins maritimes et landes. Trous plus courts, fairways étroits, greens sévères.",
+   holes:[
+     {n:1, par:4,hcp:4, dist:376},
+     {n:2, par:3,hcp:12,dist:183},
+     {n:3, par:4,hcp:2, dist:386},
+     {n:4, par:5,hcp:6, dist:488},
+     {n:5, par:3,hcp:8, dist:167},
+     {n:6, par:5,hcp:16,dist:462},
+     {n:7, par:4,hcp:14,dist:367},
+     {n:8, par:4,hcp:10,dist:329},
+     {n:9, par:3,hcp:18,dist:136},
+     {n:10,par:4,hcp:13,dist:369},
+     {n:11,par:5,hcp:3, dist:528},
+     {n:12,par:4,hcp:11,dist:363},
+     {n:13,par:3,hcp:15,dist:171},
+     {n:14,par:4,hcp:9, dist:382},
+     {n:15,par:4,hcp:1, dist:401},
+     {n:16,par:5,hcp:7, dist:500},
+     {n:17,par:3,hcp:17,dist:158},
+     {n:18,par:4,hcp:5, dist:395}
+   ]},
+
+  // 3. GOLF BLUEGREEN BORDEAUX LAC — LES ÉTANGS
+  // Fiche GolfPass #24222 | Par 72 | SSS 70.5 | Slope 122 (Jaunes)
+  {id:"lac-etangs",name:"Golf Bluegreen Bordeaux Lac — Les Étangs",ville:"Bordeaux",
+   cr:70.5,slope:122,trous:18,par:72,longueur:6474,depart:"Jaunes",source:"GolfPass",
+   info:"18 trous sur les étangs du Lac de Bordeaux (1990). Parcours plat, obstacles d\'eau omniprésents.",
+   holes:[
+     {n:1, par:4,hcp:10,dist:351, jaune:351,blanc:369,bleu:330,rouge:311},
+     {n:2, par:3,hcp:4, dist:196, jaune:196,blanc:207,bleu:186,rouge:166},
+     {n:3, par:4,hcp:6, dist:396, jaune:396,blanc:409,bleu:377,rouge:361},
+     {n:4, par:3,hcp:14,dist:139, jaune:139,blanc:144,bleu:131,rouge:122},
+     {n:5, par:4,hcp:8, dist:326, jaune:326,blanc:337,bleu:312,rouge:300},
+     {n:6, par:4,hcp:2, dist:399, jaune:399,blanc:414,bleu:383,rouge:367},
+     {n:7, par:5,hcp:16,dist:516, jaune:516,blanc:536,bleu:498,rouge:453},
+     {n:8, par:4,hcp:12,dist:372, jaune:372,blanc:383,bleu:350,rouge:332},
+     {n:9, par:5,hcp:18,dist:465, jaune:465,blanc:480,bleu:449,rouge:416},
+     {n:10,par:4,hcp:9, dist:383, jaune:383,blanc:399,bleu:372,rouge:347},
+     {n:11,par:3,hcp:5, dist:186, jaune:186,blanc:196,bleu:170,rouge:159},
+     {n:12,par:5,hcp:13,dist:536, jaune:536,blanc:558,bleu:514,rouge:470},
+     {n:13,par:4,hcp:3, dist:399, jaune:399,blanc:414,bleu:383,rouge:352},
+     {n:14,par:3,hcp:11,dist:159, jaune:159,blanc:168,bleu:148,rouge:137},
+     {n:15,par:4,hcp:1, dist:449, jaune:449,blanc:462,bleu:427,rouge:382},
+     {n:16,par:5,hcp:15,dist:503, jaune:503,blanc:524,bleu:481,rouge:437},
+     {n:17,par:3,hcp:7, dist:208, jaune:208,blanc:225,bleu:191,rouge:177},
+     {n:18,par:5,hcp:17,dist:491, jaune:491,blanc:514,bleu:427,rouge:404}
+   ]},
+
+  // 4. GOLF BLUEGREEN BORDEAUX LAC — LA JALLE
+  // Fiche FFGolf 0128_04 | Départ Blancs | Par 72 | SSS 72.3 | Slope 125
+  {id:"lac-jalle",name:"Golf Bluegreen Bordeaux Lac — La Jalle",ville:"Bordeaux",
+   cr:72.3,slope:125,trous:18,par:72,longueur:6015,depart:"Blancs",source:"FFGolf",
+   info:"Parcours historique du Lac de Bordeaux (1978). Boisé, plat. 15 min du centre-ville.",
+   holes:[
+     {n:1, par:4,hcp:10,dist:347},
+     {n:2, par:4,hcp:16,dist:349},
+     {n:3, par:3,hcp:8, dist:156},
+     {n:4, par:4,hcp:2, dist:409},
+     {n:5, par:4,hcp:14,dist:328},
+     {n:6, par:5,hcp:12,dist:456},
+     {n:7, par:4,hcp:6, dist:368},
+     {n:8, par:3,hcp:4, dist:199},
+     {n:9, par:5,hcp:18,dist:471},
+     {n:10,par:4,hcp:9, dist:358},
+     {n:11,par:5,hcp:17,dist:444},
+     {n:12,par:3,hcp:3, dist:147},
+     {n:13,par:4,hcp:1, dist:381},
+     {n:14,par:4,hcp:13,dist:321},
+     {n:15,par:3,hcp:5, dist:165},
+     {n:16,par:4,hcp:11,dist:315},
+     {n:17,par:5,hcp:15,dist:460},
+     {n:18,par:4,hcp:7, dist:341}
+   ]},
+
+  // 5. UGOLF BORDEAUX-CAMEYRAC — LES CHÊNES
+  // Fiche FFGolf 0113_01 | Départ Blancs | Par 72 | SSS 72.3 | Slope 138
+  {id:"cameyrac-chenes",name:"Ugolf Bordeaux-Cameyrac — Les Chênes",ville:"Saint-Sulpice-et-Cameyrac",
+   cr:72.3,slope:138,trous:18,par:72,longueur:5678,depart:"Blancs",source:"FFGolf",
+   info:"Boisé, plat, avec obstacles d\'eau. Tracé depuis 1972 avec doglegs techniques.",
+   holes:[
+     {n:1, par:5,hcp:18,dist:443},
+     {n:2, par:4,hcp:12,dist:331},
+     {n:3, par:4,hcp:6, dist:351},
+     {n:4, par:3,hcp:4, dist:154},
+     {n:5, par:4,hcp:2, dist:302},
+     {n:6, par:3,hcp:8, dist:143},
+     {n:7, par:5,hcp:16,dist:464},
+     {n:8, par:4,hcp:14,dist:309},
+     {n:9, par:4,hcp:10,dist:319},
+     {n:10,par:5,hcp:5, dist:476},
+     {n:11,par:4,hcp:3, dist:355},
+     {n:12,par:3,hcp:15,dist:141},
+     {n:13,par:5,hcp:11,dist:442},
+     {n:14,par:3,hcp:13,dist:157},
+     {n:15,par:4,hcp:1, dist:383},
+     {n:16,par:5,hcp:17,dist:432},
+     {n:17,par:4,hcp:9, dist:319},
+     {n:18,par:3,hcp:7, dist:157}
+   ]},
+
+  // 6. UGOLF BORDEAUX-CAMEYRAC — LES VIGNES
+  // Fiche FFGolf 0113_02 | Départ Jaunes | Par 28 | SSS 51.2 | Slope 90
+  {id:"cameyrac-vignes",name:"Ugolf Bordeaux-Cameyrac — Les Vignes",ville:"Saint-Sulpice-et-Cameyrac",
+   cr:51.2,slope:90,trous:9,par:28,longueur:1085,depart:"Jaunes",source:"FFGolf",
+   info:"9 trous compact de par 3. Idéal pour le petit jeu et les débutants.",
+   holes:[
+     {n:1,par:3,hcp:1,dist:110},
+     {n:2,par:3,hcp:2,dist:85},
+     {n:3,par:3,hcp:3,dist:100},
+     {n:4,par:3,hcp:4,dist:80},
+     {n:5,par:3,hcp:5,dist:95},
+     {n:6,par:3,hcp:6,dist:100},
+     {n:7,par:3,hcp:7,dist:130},
+     {n:8,par:4,hcp:8,dist:240},
+     {n:9,par:3,hcp:9,dist:145}
+   ]},
+
+  // 7. UGOLF LACANAU ARDILOUSE
+  // Fiche FFGolf 0147_01 | Départ Blancs | Par 72 | SSS 73.3 | Slope 137
+  {id:"lacanau",name:"Ugolf Lacanau Ardilouse",ville:"Lacanau",
+   cr:73.3,slope:137,trous:18,par:72,longueur:5934,depart:"Blancs",source:"FFGolf",
+   info:"Boisé, plat, avec obstacles d\'eau. Forêt de pins de Lacanau.",
+   holes:[
+     {n:1, par:4,hcp:2, dist:382},
+     {n:2, par:3,hcp:16,dist:166},
+     {n:3, par:4,hcp:4, dist:363},
+     {n:4, par:4,hcp:12,dist:329},
+     {n:5, par:4,hcp:18,dist:295},
+     {n:6, par:4,hcp:10,dist:333},
+     {n:7, par:3,hcp:8, dist:191},
+     {n:8, par:4,hcp:6, dist:339},
+     {n:9, par:5,hcp:14,dist:453},
+     {n:10,par:4,hcp:1, dist:390},
+     {n:11,par:3,hcp:7, dist:175},
+     {n:12,par:4,hcp:5, dist:343},
+     {n:13,par:5,hcp:15,dist:450},
+     {n:14,par:4,hcp:3, dist:359},
+     {n:15,par:3,hcp:11,dist:178},
+     {n:16,par:4,hcp:13,dist:288},
+     {n:17,par:5,hcp:9, dist:450},
+     {n:18,par:5,hcp:17,dist:450}
+   ]},
+
+  // 8. GOLF BLUEGREEN GUJAN-MESTRAS — LES LACS
+  // Fiche FFGolf 0774_01 | Départ Noirs | Par 72 | SSS 73.4 | Slope 132
+  {id:"gujan",name:"Golf Bluegreen Gujan-Mestras — Les Lacs",ville:"Gujan-Mestras",
+   cr:73.4,slope:132,trous:18,par:72,longueur:6225,depart:"Noirs",source:"FFGolf",
+   info:"Boisé, plat, avec obstacles d\'eau. Forêt de pins du Bassin d\'Arcachon.",
+   holes:[
+     {n:1, par:5,hcp:18,dist:465},
+     {n:2, par:4,hcp:6, dist:390},
+     {n:3, par:3,hcp:16,dist:130},
+     {n:4, par:4,hcp:17,dist:310},
+     {n:5, par:4,hcp:5, dist:375},
+     {n:6, par:3,hcp:10,dist:200},
+     {n:7, par:5,hcp:13,dist:480},
+     {n:8, par:4,hcp:9, dist:360},
+     {n:9, par:4,hcp:7, dist:375},
+     {n:10,par:5,hcp:15,dist:460},
+     {n:11,par:3,hcp:14,dist:145},
+     {n:12,par:4,hcp:1, dist:395},
+     {n:13,par:4,hcp:8, dist:350},
+     {n:14,par:5,hcp:4, dist:520},
+     {n:15,par:3,hcp:11,dist:170},
+     {n:16,par:4,hcp:12,dist:370},
+     {n:17,par:4,hcp:2, dist:390},
+     {n:18,par:4,hcp:3, dist:340}
+   ]},
+
+  // 9. GOLF BLUEGREEN LACANAU — LA MÉJANNE
+  // Fiche FFGolf 2601_01 | Départ Blancs | 9 trous | SSS 74.2 | Slope 140
+  {id:"lacanau-mejanne",name:"Golf Bluegreen Lacanau — La Méjanne",ville:"Lacanau",
+   cr:74.2,slope:140,trous:9,par:36,longueur:3189,depart:"Blancs",source:"FFGolf",
+   info:"9 trous dans la forêt de pins de Lacanau. Slope 140 — parcours exigeant.",
+   holes:[
+     {n:1,par:4,hcp:3,dist:340},
+     {n:2,par:3,hcp:7,dist:210},
+     {n:3,par:4,hcp:4,dist:355},
+     {n:4,par:3,hcp:5,dist:165},
+     {n:5,par:4,hcp:6,dist:374},
+     {n:6,par:5,hcp:2,dist:500},
+     {n:7,par:4,hcp:8,dist:370},
+     {n:8,par:5,hcp:9,dist:470},
+     {n:9,par:4,hcp:1,dist:405}
+   ]},
+
+  // 10. UGOLF VILLENAVE D'ORNON
+  // Fiche FFGolf 2577_01 | Départ Blancs | Par 72 | SSS 71.7 | Slope 141
+  {id:"villenave",name:"Ugolf Bordeaux Villenave-d\'Ornon",ville:"Villenave-d\'Ornon",
+   cr:71.7,slope:141,trous:18,par:72,longueur:5871,depart:"Blancs",source:"FFGolf",
+   info:"15 min du centre de Bordeaux. Construit sur le domaine de Geneste. Faune et flore préservées.",
+   holes:[
+     {n:1, par:4,hcp:3, dist:308},
+     {n:2, par:4,hcp:10,dist:282},
+     {n:3, par:4,hcp:7, dist:326},
+     {n:4, par:4,hcp:12,dist:344},
+     {n:5, par:3,hcp:14,dist:152},
+     {n:6, par:5,hcp:6, dist:491},
+     {n:7, par:3,hcp:9, dist:181},
+     {n:8, par:4,hcp:13,dist:326},
+     {n:9, par:5,hcp:2, dist:581},
+     {n:10,par:5,hcp:5, dist:518},
+     {n:11,par:4,hcp:16,dist:339},
+     {n:12,par:3,hcp:18,dist:152},
+     {n:13,par:4,hcp:17,dist:320},
+     {n:14,par:3,hcp:4, dist:251},
+     {n:15,par:4,hcp:11,dist:181},
+     {n:16,par:4,hcp:1, dist:332},
+     {n:17,par:5,hcp:8, dist:467},
+     {n:18,par:4,hcp:15,dist:320}
+   ]},
+
+  // ══════════════════════════════════════════════════════════════════
+  // PARCOURS SANS FICHE FFGolf DISPONIBLE — Données générales
+  // ══════════════════════════════════════════════════════════════════
+
+  {id:"bordelais",name:"Golf du Bordelais",ville:"Eysines (Bordeaux)",
+   cr:null,slope:null,trous:18,par:67,longueur:null,source:null,
+   info:"Club privé fondé en 1900. L'un des 5 plus anciens golfs de France. Accès membres.",holes:null},
+
+  {id:"pessac18",name:"Golf Bluegreen Bordeaux-Pessac — 18 trous",ville:"Pessac",
+   cr:null,slope:null,trous:18,par:72,longueur:null,source:null,
+   info:"120 ha de pinède. Fairways bordés de pins et plans d\'eau.",holes:null},
+
+  {id:"pessac9",name:"Golf Bluegreen Bordeaux-Pessac — 9 trous",ville:"Pessac",
+   cr:null,slope:null,trous:9,par:36,longueur:null,source:null,
+   info:"9 trous dans la pinède de Pessac.",holes:null},
+
+  {id:"teynac",name:"Golf de Teynac",ville:"Beychac-et-Caillau",
+   cr:null,slope:null,trous:18,par:68,longueur:null,source:null,
+   info:"Entre vigne et forêt de l\'Entre-deux-Mers. Par 68. Château-chai en club-house.",holes:null},
+
+  {id:"margaux",name:"Golf de Margaux",ville:"Margaux-Cantenac",
+   cr:null,slope:null,trous:18,par:71,longueur:null,source:null,
+   info:"Au cœur du vignoble de Margaux. Parcours entre châteaux viticoles.",holes:null},
+
+  {id:"saint-emilion",name:"Grand Saint-Émilionnais Golf Club",ville:"Saint-Émilion",
+   cr:null,slope:null,trous:18,par:72,longueur:null,source:null,
+   info:"Vignoble classé UNESCO. Tom Doak. 3e meilleur golf de France (Golf Digest).",holes:null},
+
+  {id:"sauternais",name:"Golf du Sauternais",ville:"Budos",
+   cr:null,slope:null,trous:18,par:72,longueur:null,source:null,
+   info:"Dans la région des Graves et Sauternes. Boisé avec nombreux plans d\'eau.",holes:null},
+
+  {id:"arcachon",name:"Golf International d\'Arcachon",ville:"La Teste-de-Buch",
+   cr:null,slope:null,trous:18,par:72,longueur:null,source:null,
+   info:"Près de la Dune du Pilat. 9 trous vallonnés, 9 plats avec obstacles d\'eau.",holes:null},
+
+  {id:"jalle-blanquefort",name:"Golf de la Jalle de Blanquefort",ville:"Blanquefort",
+   cr:null,slope:null,trous:18,par:72,longueur:null,source:null,
+   info:"Médoc, aux portes de Bordeaux. Fairways arborés le long de la Jalle.",holes:null}
+];
+// ══════════════════════════════════════════════════
+// WHS + SCORE
+// ══════════════════════════════════════════════════
+function gsSaveAll(){
+  persist('cai4_hcp',    ST.gs.handicap);
+  persist('cai4_scores', ST.gs.scores);
+  persist('cai4_holes',  ST.gs.holes);
+  persist('cai4_name',   ST.gs.playerName);
+  persist('cai4_cr',     ST.gs.courseRating);
+  persist('cai4_slope',  ST.gs.slopeRating);
+  persist('cai4_ghist',  ST.gs.history);
+  persist('cai4_courseid', ST.gs.selectedCourseId);
+}
+
+function gsCourseHandicap(){
+  var par = (ST.gs.holes||[]).reduce(function(s,h){return s+(h.par||4);},0);
+  var ch = Math.round(ST.gs.handicap*(ST.gs.slopeRating/113)+(ST.gs.courseRating-par));
+  return Math.max(0,ch);
+}
+
+function gsCR(ch, holeIndex){
+  var base = Math.floor(ch/18);
+  var extra = (holeIndex <= (ch%18)) ? 1 : 0;
+  return base + extra;
+}
+
+function gsCrl(){
+  var ch = gsCourseHandicap();
+  return (ST.gs.holes||[]).map(function(h){return gsCR(ch, h.index||1);});
+}
+
+function gsTotals(){
+  var g=ST.gs, crl=gsCrl();
+  var brut=0,net=0,par=0,played=0,stb=0;
+  (g.holes||[]).forEach(function(h,i){
+    var s=parseInt(g.scores[i]);
+    par+=h.par;
+    if(!isNaN(s)){
+      played++;brut+=s;net+=s-crl[i];
+      stb+=stablefordPoints(h.par,s,crl[i]);
+    }
+  });
+  return {brut:brut,net:net,totalPar:par,holesPlayed:played,stb:stb};
+}
+
+function stablefordPoints(par,brut,cr){
+  var d=(brut-cr)-par;
+  if(d>=2)return 0;if(d===1)return 1;if(d===0)return 2;
+  if(d===-1)return 3;if(d===-2)return 4;return 5;
+}
+
+function gsDiff(){
+  var g=ST.gs, crl=gsCrl();
+  var adj=0, played=0;
+  (g.holes||[]).forEach(function(h,i){
+    var s=parseInt(g.scores[i]);
+    if(isNaN(s))return;
+    played++;
+    adj+=Math.min(s, h.par+2+crl[i]);
+  });
+  if(!played)return 0;
+  if(played<18){
+    var tp=(g.holes||[]).reduce(function(s,h){return s+h.par;},0);
+    var pp=(g.holes||[]).reduce(function(s,h,i){return isNaN(parseInt(g.scores[i]))?s:s+h.par;},0);
+    adj=Math.round(adj*tp/pp);
+  }
+  return Math.round(((adj-g.courseRating)*113/g.slopeRating)*10)/10;
+}
+
+function gsNewHcp(diff){
+  var all=(ST.gs.history||[]).map(function(p){return p.diff;}).concat([diff]).slice(-20);
+  var n=all.length;
+  var sorted=[].concat(all).sort(function(a,b){return a-b;});
+  var cfg=[[20,8],[19,7],[18,7],[17,6],[16,6],[15,5],[14,5],[13,4],[12,4],
+           [11,3],[10,3],[9,3],[8,2],[7,2],[6,1],[5,1],[4,1],[3,1],[2,1],[1,1]];
+  var adj=n<=4?-1:n<=3?-2:0;
+  var row=cfg.find(function(r){return r[0]<=n;})||[1,1];
+  var sum=sorted.slice(0,row[1]).reduce(function(a,b){return a+b;},0);
+  return Math.min(54,Math.max(-10,Math.round((sum/row[1]+adj)*10)/10));
+}
+
+function gsChangeScore(i,delta){
+  var cur=parseInt(ST.gs.scores[i])||ST.gs.holes[i].par;
+  ST.gs.scores[i]=String(Math.max(1,cur+delta));
+  ST.gs.activeHole=i;
+  gsSaveAll();re();
+}
+
+function gsValider(){
+  var t=gsTotals();
+  if(!t.holesPlayed){alert('Saisissez au moins un score.');return;}
+  var diff=gsDiff(), nHcp=gsNewHcp(diff);
+  var curCourse=ST.gs.selectedCourseId?GIRONDE_COURSES.find(function(c){return c.id===ST.gs.selectedCourseId;}):null;
+  ST.gs.history.push({
+    date:new Date().toLocaleDateString('fr-FR'),
+    diff:Math.round(diff*10)/10,
+    hcpAvant:ST.gs.handicap,
+    brut:t.brut, net:t.net,
+    parcours:curCourse?curCourse.name:'Manuel'
+  });
+  if(ST.gs.history.length>20)ST.gs.history=ST.gs.history.slice(0,20);
+  if(nHcp!==null)ST.gs.handicap=nHcp;
+  ST.gs.scores=Array(18).fill('');
+  gsSaveAll();re();
+}
+
+function gsReset(){
+  ask('Effacer cette partie ?',function(){
+    ST.gs.scores=Array(18).fill('');gsSaveAll();re();
+  });
+}
+
+function gsResetHistory(){
+  ask('Effacer tout l\'historique ?',function(){
+    ST.gs.history=[];gsSaveAll();re();
+  });
+}
+
+function gsCourseSelect(id){
+  var course=GIRONDE_COURSES.find(function(c){return c.id===id;});
+  if(course){
+    ST.gs.selectedCourseId=id;
+    ST.gs.courseRating=course.cr;
+    ST.gs.slopeRating=course.slope;
+    ST.gs.holes=course.holes.map(function(h){return {par:h.par,index:h.hcp,length:h.dist||0};});
+    ST.gs.scores=Array(course.holes.length).fill('');
+  }
+  gsSaveAll();re();
+}
+
+// ── WHS Compétition ──
+function calculatePlayingHandicap(idx,slope,cr,par){
+  return Math.round(idx*(slope/113)+(cr-par));
+}
+function calculateAdjustedScore(scores,pars,strokes){
+  var t=0;
+  scores.forEach(function(s,i){var b=parseInt(s);if(!isNaN(b))t+=Math.min(b,pars[i]+2+(strokes[i]||0));});
+  return t;
+}
+function calculateDifferential9(adj,cr,slope){
+  return Math.round(((adj-cr)*113/slope)*10)/10;
+}
+function convert9To18(d9,idx){return Math.round((d9+idx/2)*10)/10;}
+function rankPlayers(players,fmt){
+  var s=[].concat(players);
+  if(fmt==='stableford')s.sort(function(a,b){return (b.stbPoints||0)-(a.stbPoints||0);});
+  else s.sort(function(a,b){return (a.scoreNet||999)-(b.scoreNet||999);});
+  return s;
+}
+
+
+// ══════════════════════════════════════════════════
+// GPS GOLF — Distances + Obstacles + Club recommandé
+// ══════════════════════════════════════════════════
+function haversine(la1,lo1,la2,lo2){
+  var R=6371000;
+  var p1=la1*Math.PI/180,p2=la2*Math.PI/180;
+  var dp=(la2-la1)*Math.PI/180,dl=(lo2-lo1)*Math.PI/180;
+  var a=Math.sin(dp/2)*Math.sin(dp/2)+Math.cos(p1)*Math.cos(p2)*Math.sin(dl/2)*Math.sin(dl/2);
+  return Math.round(R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a)));
+}
+
+// Coordonnées GPS parcours Gironde (approximatif — Cabot Bordeaux)
+var GPS_HOLES = {
+  "medoc-chateaux": [
+    {g:{f:{a:44.9175,o:-0.6562},m:{a:44.9173,o:-0.6558},b:{a:44.9171,o:-0.6554}},obs:[{t:'bunker',a:44.9176,o:-0.6570},{t:'eau',a:44.9174,o:-0.6565}]},
+    {g:{f:{a:44.9162,o:-0.6540},m:{a:44.9160,o:-0.6536},b:{a:44.9158,o:-0.6532}},obs:[{t:'bunker',a:44.9165,o:-0.6548}]},
+    {g:{f:{a:44.9190,o:-0.6545},m:{a:44.9188,o:-0.6541},b:{a:44.9186,o:-0.6537}},obs:[{t:'arbres',a:44.9192,o:-0.6550}]},
+    {g:{f:{a:44.9200,o:-0.6530},m:{a:44.9198,o:-0.6526},b:{a:44.9196,o:-0.6522}},obs:[{t:'eau',a:44.9202,o:-0.6535},{t:'bunker',a:44.9199,o:-0.6528}]},
+    {g:{f:{a:44.9210,o:-0.6520},m:{a:44.9209,o:-0.6517},b:{a:44.9208,o:-0.6514}},obs:[{t:'bunker',a:44.9211,o:-0.6523}]},
+    {g:{f:{a:44.9220,o:-0.6510},m:{a:44.9218,o:-0.6506},b:{a:44.9216,o:-0.6502}},obs:[{t:'eau',a:44.9222,o:-0.6515}]},
+    {g:{f:{a:44.9230,o:-0.6500},m:{a:44.9228,o:-0.6496},b:{a:44.9226,o:-0.6492}},obs:[{t:'bunker',a:44.9231,o:-0.6504}]},
+    {g:{f:{a:44.9240,o:-0.6490},m:{a:44.9239,o:-0.6487},b:{a:44.9238,o:-0.6484}},obs:[{t:'eau',a:44.9241,o:-0.6493}]},
+    {g:{f:{a:44.9250,o:-0.6480},m:{a:44.9248,o:-0.6476},b:{a:44.9246,o:-0.6472}},obs:[{t:'bunker',a:44.9251,o:-0.6484}]},
+    {g:{f:{a:44.9185,o:-0.6600},m:{a:44.9183,o:-0.6596},b:{a:44.9181,o:-0.6592}},obs:[{t:'eau',a:44.9186,o:-0.6604}]},
+    {g:{f:{a:44.9195,o:-0.6610},m:{a:44.9193,o:-0.6606},b:{a:44.9191,o:-0.6602}},obs:[{t:'bunker',a:44.9196,o:-0.6614}]},
+    {g:{f:{a:44.9205,o:-0.6620},m:{a:44.9203,o:-0.6616},b:{a:44.9201,o:-0.6612}},obs:[{t:'eau',a:44.9206,o:-0.6624}]},
+    {g:{f:{a:44.9215,o:-0.6630},m:{a:44.9213,o:-0.6626},b:{a:44.9211,o:-0.6622}},obs:[{t:'bunker',a:44.9216,o:-0.6634}]},
+    {g:{f:{a:44.9225,o:-0.6640},m:{a:44.9223,o:-0.6636},b:{a:44.9221,o:-0.6632}},obs:[{t:'eau',a:44.9226,o:-0.6644}]},
+    {g:{f:{a:44.9235,o:-0.6650},m:{a:44.9234,o:-0.6647},b:{a:44.9233,o:-0.6644}},obs:[{t:'bunker',a:44.9236,o:-0.6653}]},
+    {g:{f:{a:44.9245,o:-0.6660},m:{a:44.9243,o:-0.6656},b:{a:44.9241,o:-0.6652}},obs:[{t:'eau',a:44.9246,o:-0.6664}]},
+    {g:{f:{a:44.9255,o:-0.6670},m:{a:44.9254,o:-0.6667},b:{a:44.9253,o:-0.6664}},obs:[{t:'bunker',a:44.9256,o:-0.6673}]},
+    {g:{f:{a:44.9265,o:-0.6680},m:{a:44.9263,o:-0.6676},b:{a:44.9261,o:-0.6672}},obs:[{t:'eau',a:44.9266,o:-0.6684},{t:'bunker',a:44.9264,o:-0.6678}]}
+  ]
+};
+
+function gpsCalc(){
+  if(!GPS.pos) return;
+  var cid = ST.gs.selectedCourseId;
+  var holes = cid ? GPS_HOLES[cid] : null;
+  if(!holes) return;
+  var h = holes[GPS.holeIdx];
+  if(!h) return;
+  var p = GPS.pos;
+  GPS.greenDists = {
+    front:  haversine(p.la,p.lo,h.g.f.a,h.g.f.o),
+    mid:    haversine(p.la,p.lo,h.g.m.a,h.g.m.o),
+    back:   haversine(p.la,p.lo,h.g.b.a,h.g.b.o),
+    depth:  haversine(h.g.f.a,h.g.f.o,h.g.b.a,h.g.b.o)
+  };
+  GPS.obstacles = (h.obs||[]).map(function(o){
+    return {t:o.t, d:haversine(p.la,p.lo,o.a,o.o)};
+  }).filter(function(o){return o.d<250;}).sort(function(a,b){return a.d-b.d;});
+  // Club recommandé
+  var dist = GPS.greenDists.mid;
+  var best=null, bestS=Infinity;
+  (ST.clubs||[]).forEach(function(cl){
+    var s=Math.abs(cl.avg-dist);
+    if(s<bestS){bestS=s;best=cl;}
+  });
+  GPS.clubRec = best;
+}
+
+function gpsStart(){
+  if(location.protocol!=='https:' && location.hostname!=='localhost'){
+    GPS.error = "GPS requis HTTPS. Hébergez sur Netlify (gratuit et instantané).";
+    re(); return;
+  }
+  if(!navigator.geolocation){
+    GPS.error = "GPS non disponible sur cet appareil.";
+    re(); return;
+  }
+  GPS.error=null; GPS.tracking=true; GPS.watching=true; re();
+  GPS.watchId = navigator.geolocation.watchPosition(
+    function(p){
+      GPS.pos = {la:p.coords.latitude, lo:p.coords.longitude};
+      GPS.accuracy = Math.round(p.coords.accuracy);
+      GPS.watching = false;
+      gpsCalc();
+      re();
+    },
+    function(er){
+      var m={1:"GPS refusé. Réglages → Localisation → Autoriser.",
+             2:"Signal GPS faible. Allez en plein air.",
+             3:"Délai GPS dépassé. Réessayez."};
+      GPS.error = m[er.code] || "Erreur GPS.";
+      GPS.watching = false;
+      re();
+    },
+    {enableHighAccuracy:true, timeout:15000, maximumAge:3000}
+  );
+}
+
+function gpsStop(){
+  if(GPS.watchId!==null){
+    try{navigator.geolocation.clearWatch(GPS.watchId);}catch(e){}
+  }
+  GPS.tracking=false; GPS.watching=false; GPS.watchId=null;
+  re();
+}
+
+function gpsHole(i){GPS.holeIdx=i; gpsCalc(); re();}
+
+
+// ══════════════════════════════════════════════════
+// CADDIE IA — Recommandation probabiliste
+// ══════════════════════════════════════════════════
+function calcRec(){
+  var clubs=ST.clubs;
+  if(!clubs||!clubs.length)return null;
+  var raw=parseFloat(ST.shot.distance);
+  if(!raw||isNaN(raw))return null;
+  var wind=ST.shot.wind, lie=ST.shot.lie, temp=+ST.shot.temp, slope=+ST.shot.slope;
+
+  // Distance effective
+  var d=raw, wm=0;
+  if(wind==='face'){wm=Math.round(d*.09);d+=wm;}
+  if(wind==='dos'){wm=-Math.round(d*.07);d+=wm;}
+  if(wind==='gauche'||wind==='droite'){wm=Math.round(d*.04);d+=wm;}
+  var lieBonus={fairway:0,tee:0,rough:.08,herbe_longue:.12,bunker:.15,wet:.05,dry:0};
+  d=Math.round(d*(1+(lieBonus[lie]||0)));
+  if(temp<10)d=Math.round(d*1.04);
+  d+=Math.round(slope*(slope>0?.8:.6));
+
+  // Analyse dispersion
+  var disp=(ST.dispersion&&ST.dispersion.shots)||[];
+  var recent=disp.slice(0,10);
+  var rRight=recent.filter(function(s){return s.dir==='right';}).length;
+  var rLeft=recent.filter(function(s){return s.dir==='left';}).length;
+  var dominantMiss=rRight>rLeft?'right':rLeft>rRight?'left':'center';
+  var missRate=recent.length?Math.round(Math.max(rRight,rLeft)/recent.length*100):0;
+  var holeN=(ST.gs.scores||[]).filter(function(s){return s&&s!=='';}).length;
+  var fatigue=holeN>=14;
+  var fatShots=disp.filter(function(s){return s.hole>=14;});
+  var fatRight=fatShots.filter(function(s){return s.dir==='right';}).length;
+  var fatTend=fatShots.length>3&&fatRight/fatShots.length>0.6?'right':null;
+
+  // Trier clubs
+  var sorted=[].concat(clubs).sort(function(a,b){return Math.abs(a.avg-d)-Math.abs(b.avg-d);});
+  var best=sorted[0];
+  var safe=sorted.find(function(cl){return cl.avg>best.avg&&Math.abs(cl.avg-d)<30;})||null;
+
+  // Probabilité
+  function prob(cl){
+    var p=cl.accuracy/100;
+    var lp={fairway:0,tee:0,rough:.08,herbe_longue:.12,bunker:.15,wet:.05};
+    p-=(lp[lie]||0);
+    if(wind==='face'||wind==='dos')p-=.06;
+    if(wind==='gauche'||wind==='droite')p-=.09;
+    if(dominantMiss!=='center'&&missRate>50)p-=.07;
+    if(fatigue&&fatTend)p-=.05;
+    var ds=Math.abs(cl.avg-d);
+    if(ds<=5)p+=.04; else if(ds<=10)p+=.01; else if(ds>20)p-=.05;
+    return Math.min(97,Math.max(35,Math.round(p*100)));
+  }
+
+  var bPct=prob(best);
+  var sPct=safe?prob(safe):null;
+
+  // Message probabiliste
+  var shortRisk=wind==='face'?35:lie==='rough'?25:slope<0?20:10;
+  var msg='Le '+best.name+' est le choix logique ('+bPct+'% de réussite)';
+  if(wind==='face'&&safe&&sPct){
+    msg+=', mais avec ce vent de face, un '+safe.name+' court réduit le risque de rester court du green de '+Math.round(shortRisk*.3)+'%.';
+  } else if(wind==='dos'){
+    msg+='. Vent de dos : descendez d\'un club, le vent travaille pour vous.';
+  } else if(wind==='gauche'||wind==='droite'){
+    msg+='. Vent latéral : visez '+(wind==='gauche'?'la droite':'la gauche')+' pour laisser le vent ramener.';
+  } else if(lie==='bunker'){
+    msg+='. Depuis le bunker : ouvrez la face, visez 5cm derrière la balle.';
+  } else if(safe&&sPct&&Math.abs(bPct-sPct)<=5){
+    msg+='. Le '+safe.name+' offre une marge similaire ('+sPct+'%).';
+  } else { msg+='.'; }
+
+  if(fatigue&&fatTend==='right'){
+    msg+=' ⚡ Fatigue (T'+holeN+') : '+Math.round(fatRight/fatShots.length*100)+'% de vos coups finissent à droite — fermez légèrement.';
+  } else if(!fatigue&&dominantMiss!=='center'&&missRate>55){
+    msg+=' 📊 Tendance : '+missRate+'% de vos coups récents partent à '+(dominantMiss==='right'?'droite':'gauche')+'.';
+  }
+
+  var launchAngle={center:14,avant:11,arriere:17,pente_haut:16,pente_bas:12}[ST.ballPos||'center']||14;
+  var spinBase={Driver:2400,'Bois 3':3200,'Fer 7':6200,'Fer 8':7000,'Fer 9':7800,'Pitching W.':8500,'Sand W.':9500,'Putter':500};
+  var spinRate=spinBase[best.name]||5000;
+  var carryR=lie==='dry'?.82:lie==='wet'?.93:.88;
+
+  return {
+    club:best, effectiveDist:Math.round(d),
+    carry:Math.round(d*carryR), roll:Math.round(d*(1-carryR)),
+    launchAngle:launchAngle, spinRate:spinRate, windImpact:wm,
+    probaMsg:msg, bestProbPct:bPct,
+    safeFallback:safe, safeProbPct:sPct,
+    dominantMiss:dominantMiss, missRate:missRate,
+    fatigue:fatigue, fatTend:fatTend, holeN:holeN,
+    fatRightPct:fatShots.length?Math.round(fatRight/fatShots.length*100):0
+  };
+}
+
+function recordDispersion(dir){
+  if(!ST.dispersion)ST.dispersion={shots:[]};
+  ST.dispersion.shots.unshift({
+    dir:dir, hole:(ST.gs.scores||[]).filter(function(s){return s&&s!=='';}).length,
+    club:ST.history&&ST.history[0]?ST.history[0].club:'?',
+    date:new Date().toLocaleDateString('fr-FR')
+  });
+  if(ST.dispersion.shots.length>100)ST.dispersion.shots=ST.dispersion.shots.slice(0,100);
+  persist('cai4_disp',ST.dispersion);
+  re();
+}
+
+
+// ══════════════════════════════════════════════════
+// COMPÉTITION
+// ══════════════════════════════════════════════════
+function compSave(){
+  persist('mg_comp_players',COMP.players);
+  persist('mg_comp_round',COMP.round);
+  persist('mg_comp_format',COMP.format);
+  persist('mg_comp_holes',COMP.holes);
+  persist('mg_comp_active',COMP.active);
+}
+function compReset(){
+  COMP.players=[];
+  COMP.round=null;
+  COMP.active=false;
+  ST.compAddMode=false;
+  /* Vider les scores */
+  ST.gs.scores = Array((ST.gs.holes||[]).length||18).fill('');
+  gsSaveAll();
+  try{
+    localStorage.removeItem('mg_comp_round');
+    localStorage.removeItem('mg_comp_active');
+    localStorage.removeItem('mg_comp_players');
+  }catch(e){}
+  compSave();
+  re();
+}
+function compAddPlayer(n,idx){
+  COMP.players.push({id:'p'+Date.now(),name:n,index:parseFloat(idx)||18});
+  compSave();re();
+}
+function compRemovePlayer(id){
+  COMP.players=COMP.players.filter(function(p){return p.id!==id;});
+  compSave();re();
+}
+function compAddFromForm(){
+  var n=document.getElementById('comp-nm');
+  var ix=document.getElementById('comp-ix');
+  if(n&&n.value.trim()){compAddPlayer(n.value.trim(),ix?ix.value:18);}
+  ST.compAddMode=false;re();
+}
+function compStart(){
+  if(COMP.players.length<1){alert('Ajoutez au moins 1 adversaire.');return;}
+  var pars=(ST.gs.holes||[]).map(function(h){return h.par;});
+  var par=pars.reduce(function(s,p){return s+p;},0);
+  /* Remettre à zéro les scores du joueur principal */
+  ST.gs.scores = Array(pars.length).fill('');
+  gsSaveAll();
+  COMP.round={
+    players:COMP.players,format:COMP.format,holes:COMP.holes,
+    scores:{},activePlayer:'main',
+    course:{pars:pars,slope:ST.gs.slopeRating||113,rating:ST.gs.courseRating||72,par:par}
+  };
+  COMP.players.forEach(function(p){COMP.round.scores[p.id]=Array(COMP.holes).fill('');});
+  COMP.active=true;
+  compSave();re();
+}
+function compScoreMinus(i){
+  var id=(COMP.round&&COMP.round.activePlayer)||'main';
+  if(id==='main'){
+    var v=parseInt(ST.gs.scores[i])||ST.gs.holes[i].par;
+    if(v>1){ST.gs.scores[i]=String(v-1);gsSaveAll();}
+  } else {
+    var arr=COMP.round.scores[id]||[];
+    var v2=parseInt(arr[i])||(ST.gs.holes[i]||{par:4}).par;
+    if(v2>1){arr[i]=String(v2-1);COMP.round.scores[id]=arr;compSave();}
+  }
+  re();
+}
+function compScorePlus(i){
+  var id=(COMP.round&&COMP.round.activePlayer)||'main';
+  if(id==='main'){
+    var v=parseInt(ST.gs.scores[i])||((ST.gs.holes[i]||{par:4}).par-1);
+    ST.gs.scores[i]=String(v+1);gsSaveAll();
+  } else {
+    var arr=COMP.round.scores[id]||[];
+    var v2=parseInt(arr[i])||((ST.gs.holes[i]||{par:4}).par-1);
+    arr[i]=String(v2+1);COMP.round.scores[id]=arr;compSave();
+  }
+  re();
+}
+
+function mgModalClose(){var m=document.getElementById('mg-modal');if(m)m.style.display='none';}
+function mgModalConfirm(){mgModalClose();compFinish();}
+function compFinishBtn(){
+  var ex=document.getElementById('mg-modal');
+  if(ex){ex.style.display='flex';return;}
+  var m=document.createElement('div');
+  m.id='mg-modal';
+  m.style.cssText='position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:20px;';
+  var inner=document.createElement('div');
+  inner.style.cssText='background:#fff;border-radius:18px;padding:28px 24px;max-width:300px;width:100%;text-align:center;';
+  var ico=document.createElement('div');ico.style.cssText='font-size:36px;margin-bottom:12px';ico.textContent='🏁';
+  var title=document.createElement('div');title.style.cssText='font-size:18px;font-weight:800;color:#1a2e1a;margin-bottom:8px';title.textContent='Terminer la partie ?';
+  var sub=document.createElement('div');sub.style.cssText='font-size:13px;color:#7a9a7a;margin-bottom:22px';sub.textContent='Les résultats seront calculés.';
+  var row=document.createElement('div');row.style.cssText='display:flex;gap:10px;';
+  var btnC=document.createElement('button');
+  btnC.style.cssText='flex:1;padding:13px;border-radius:100px;border:2px solid #c8e6c9;background:#fff;font-size:14px;font-weight:700;color:#4a6a4a;cursor:pointer;';
+  btnC.textContent='Annuler';btnC.onclick=mgModalClose;
+  var btnO=document.createElement('button');
+  btnO.style.cssText='flex:1;padding:13px;border-radius:100px;border:none;background:#2d7a3e;color:#fff;font-size:14px;font-weight:700;cursor:pointer;';
+  btnO.textContent='Terminer';btnO.onclick=mgModalConfirm;
+  row.appendChild(btnC);row.appendChild(btnO);
+  inner.appendChild(ico);inner.appendChild(title);inner.appendChild(sub);inner.appendChild(row);
+  m.appendChild(inner);
+  document.body.appendChild(m);
+}
+function compFinish(){
+  if(!COMP.round) return;
+  var pars  = (COMP.round.course||{}).pars || (ST.gs.holes||[]).map(function(h){return h.par;});
+  var slope = (COMP.round.course||{}).slope || ST.gs.slopeRating  || 113;
+  var cr    = (COMP.round.course||{}).rating|| ST.gs.courseRating || 72;
+  var par   = pars.reduce(function(s,p){return s+p;},0);
+
+  var allP = [{id:'main', name:ST.player.firstName||'Vous',
+               index:ST.gs.handicap, ph:gsCourseHandicap()}]
+    .concat((COMP.players||[]).map(function(p){
+      return {id:p.id, name:p.name, index:p.index,
+              ph:calculatePlayingHandicap(p.index,slope,cr,par)};
+    }));
+
+  var results = allP.map(function(pl){
+    var sc  = pl.id==='main' ? ST.gs.scores : (COMP.round.scores[pl.id]||[]);
+    /* Coups rendus trou par trou via Course Handicap WHS */
+    var crl = pars.map(function(p2,i){return gsCR(pl.ph, i+1);});
+    var stb=0, brut=0, net=0, adj=0, played=0;
+    sc.forEach(function(s,i){
+      var b=parseInt(s);
+      if(!isNaN(b)){
+        played++;
+        brut += b;
+        net  += b - (crl[i]||0);          /* Score Net = Brut - Coups rendus */
+        adj  += Math.min(b, (pars[i]||4)+2+(crl[i]||0)); /* Score ajusté NDB */
+        stb  += stablefordPoints(pars[i]||4, b, crl[i]||0);
+      }
+    });
+    /* Différentiel WHS */
+    var diff = played>0 ? Math.round(((adj-cr)*113/slope)*10)/10 : null;
+    return {
+      id:pl.id, name:pl.name, index:pl.index,
+      ph:pl.ph,                  /* Playing Handicap */
+      scoreBrut: brut,           /* Score brut */
+      scoreNet:  net,            /* Score net (brut − coups rendus) */
+      stbPoints: stb,            /* Points Stableford net */
+      differential: diff,        /* Différentiel WHS */
+      holesPlayed: played
+    };
+  });
+
+  /* Classement selon le format */
+  var fmt = COMP.format||'stableford';
+  if(fmt==='stableford'){
+    results.sort(function(a,b){return (b.stbPoints||0)-(a.stbPoints||0);});
+  } else {
+    /* Stroke Play : classement par score NET (plus bas = meilleur) */
+    results.sort(function(a,b){return (a.scoreNet||999)-(b.scoreNet||999);});
+  }
+  results.forEach(function(r,i){r.rank=i+1;});
+
+  COMP.round.results = results;
+  COMP.active = false;
+  /* Vider les scores du joueur principal pour la prochaine partie */
+  ST.gs.scores = Array((ST.gs.holes||[]).length||18).fill('');
+  gsSaveAll();
+  /* Vider aussi les scores adversaires */
+  if(COMP.round.scores){
+    Object.keys(COMP.round.scores).forEach(function(k){
+      COMP.round.scores[k] = Array(COMP.holes||18).fill('');
+    });
+  }
+  compSave();
+  re();
+}
+
+
+// ══════════════════════════════════════════════════
+// VUES HTML
+// ══════════════════════════════════════════════════
+
+function homeHTML(){
+  var t=gsTotals();
+  var diffs=(ST.gs.history||[]).map(function(h){return h.diff;});
+  var trend=diffs.length>=2?(diffs[0]<diffs[1]?'↓':'↑'):'—';
+  return '<div class="page fade-in">'
+    // Hero
+    +'<div class="hero-card">'
+    +'<div style="display:flex;align-items:center;gap:8px;margin-bottom:14px">'
+    +'<div style="width:8px;height:8px;border-radius:50%;background:var(--g);animation:pulse 1.5s infinite"></div>'
+    +'<span style="font-size:10px;font-weight:700;color:var(--g);letter-spacing:2px">IA ACTIVE</span>'
+    +'</div>'
+    +'<div style="font-size:30px;font-weight:900;color:#fff;line-height:1.1;margin-bottom:4px">Maîtrisez<br>votre jeu. <span style="color:var(--g)">réinventé.</span></div>'
+    +'<div style="font-size:12px;color:var(--t);margin-bottom:16px">Vent · Humidité · Terrain · Forme du joueur</div>'
+    +'<div class="stats-row">'
+    +'<div class="stat-box"><div class="stat-val">'+(t.brut||'—')+'</div><div class="stat-lbl">Score</div></div>'
+    +'<div class="stat-box"><div class="stat-val" style="color:var(--g)">'+ST.gs.handicap+'</div><div class="stat-lbl">HCP</div></div>'
+    +'<div class="stat-box"><div class="stat-val">'+(ST.gs.history||[]).length+'</div><div class="stat-lbl">Parties</div></div>'
+    +'</div>'
+    +'<button class="btn-green" onclick="go(\'shot\')">→ Recommandation club</button>'
+    +'</div>'
+    // Quick actions
+    +'<div class="quick-grid">'
+    +'<button class="qbtn" onclick="go(\'gps\')">'
+    +'<div class="qbtn-icon">📍</div>'
+    +'<div class="qbtn-label">GPS Golf</div>'
+    +'<div class="qbtn-sub">Distances + obstacles</div>'
+    +'</button>'
+    +'<button class="qbtn" onclick="go(\'score\')">'
+    +'<div class="qbtn-icon">📊</div>'
+    +'<div class="qbtn-label">Score & HCP</div>'
+    +'<div class="qbtn-sub">WHS officiel 2024</div>'
+    +'</button>'
+    +'<button class="qbtn" onclick="go(\'comp\')">'
+    +'<div class="qbtn-icon">🏆</div>'
+    +'<div class="qbtn-label">Compétition</div>'
+    +'<div class="qbtn-sub">6 formats · Multi-joueurs</div>'
+    +'</button>'
+    +'<button class="qbtn" onclick="go(\'coach\')">'
+    +'<div class="qbtn-icon">🎯</div>'
+    +'<div class="qbtn-label">Coach</div>'
+    +'<div class="qbtn-sub">Swing · Mental · Plan</div>'
+    +'</button>'
+    +'</div>'
+    +'</div>';
+}
+
+function shotHTML(){
+  var rec=ST.rec;
+  var windOpts=['calm','face','dos','gauche','droite'];
+  var windLbls={calm:'Calme',face:'De face',dos:'De dos',gauche:'Gauche',droite:'Droite'};
+  var lieLbls={fairway:'Fairway',rough:'Rough',bunker:'Bunker',herbe_longue:'Herbe longue',wet:'Mouillé',dry:'Sec',tee:'Tee'};
+  var bpLbls={center:'Centre',avant:'Avant',arriere:'Arrière',pente_haut:'Montée',pente_bas:'Descente'};
+
+  var recBlock='';
+  if(rec){
+    var pc=rec.bestProbPct;
+    var barCol=pc>=80?'var(--g)':pc>=65?'#fbbf24':'#f87171';
+    recBlock='<div class="card card-top">'
+      // Club nom
+      +'<div style="font-size:9px;font-weight:700;letter-spacing:2px;color:var(--t);text-transform:uppercase;margin-bottom:3px">Club recommandé</div>'
+      +'<div class="club-name" style="margin-bottom:4px">'+e(rec.club.name)+'</div>'
+      +'<div style="font-size:11px;color:var(--t);margin-bottom:12px">'+e(rec.club.trajectory)+' · '+rec.effectiveDist+'m effectif</div>'
+      // Probabilité
+      +'<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px">'
+      +'<span style="font-size:9px;color:var(--t);letter-spacing:2px">RÉUSSITE</span>'
+      +'<span style="font-size:26px;font-weight:900;color:'+barCol+'">'+pc+'%</span>'
+      +'</div>'
+      +'<div class="prob-bar"><div class="prob-fill" style="width:'+pc+'%;background:'+barCol+'"></div></div>'
+      // Message IA
+      +'<div style="background:rgba(0,255,127,.05);border:1px solid rgba(0,255,127,.12);border-radius:10px;padding:10px;margin:10px 0;font-size:11px;color:#c0d8c0;line-height:1.6">🧠 '+e(rec.probaMsg)+'</div>'
+      // Club alt
+      +(rec.safeFallback?'<div style="background:rgba(251,191,36,.06);border:1px solid rgba(251,191,36,.15);border-radius:10px;padding:10px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center"><div><div style="font-size:8px;color:var(--t);letter-spacing:1.5px;text-transform:uppercase">Alternative</div><div style="font-size:18px;font-weight:900;color:#fbbf24">'+e(rec.safeFallback.name)+'</div></div><div style="font-size:18px;font-weight:900;color:#fbbf24">'+rec.safeProbPct+'%</div></div>':'')
+      // Alertes
+      +(rec.fatigue&&rec.fatTend?'<div class="alert-warn">⚡ Fatigue T'+rec.holeN+' — '+rec.fatRightPct+'% de vos coups finissent à droite. Fermez le stance.</div>':'')
+      +(!rec.fatigue&&rec.dominantMiss!=='center'&&rec.missRate>55?'<div class="alert-info">📊 '+rec.missRate+'% de vos récents coups partent à '+(rec.dominantMiss==='right'?'droite':'gauche')+'. Ajustez la visée.</div>':'')
+      // Métriques
+      +'<div class="grid3">'
+      +'<div class="metric"><div class="metric-val">'+rec.carry+'m</div><div class="metric-lbl">Carry</div></div>'
+      +'<div class="metric"><div class="metric-val">'+rec.roll+'m</div><div class="metric-lbl">Roll</div></div>'
+      +'<div class="metric"><div class="metric-val">'+rec.club.accuracy+'%</div><div class="metric-lbl">Préc.</div></div>'
+      +'<div class="metric"><div class="metric-val">'+rec.launchAngle+'°</div><div class="metric-lbl">Launch</div></div>'
+      +'<div class="metric"><div class="metric-val">'+rec.spinRate+'</div><div class="metric-lbl">Spin rpm</div></div>'
+      +'<div class="metric"><div class="metric-val" style="color:'+(rec.windImpact>0?'#f87171':rec.windImpact<0?'var(--g)':'#fff')+'">'+(rec.windImpact>0?'+':'')+rec.windImpact+'m</div><div class="metric-lbl">Vent</div></div>'
+      +'</div>'
+      // Dispersion
+      +'<div style="font-size:9px;color:var(--t);letter-spacing:2px;text-transform:uppercase;margin:10px 0 6px">Où est tombée la balle ?</div>'
+      +'<div class="disp-row">'
+      +'<button class="disp-btn" style="color:#60a5fa" onclick="recordDispersion(\'left\')">◀ G</button>'
+      +'<button class="disp-btn" style="color:#fbbf24" onclick="recordDispersion(\'short\')">▼ Court</button>'
+      +'<button class="disp-btn" style="color:var(--g);border-color:rgba(0,255,127,.3)" onclick="recordDispersion(\'center\')">✓ OK</button>'
+      +'<button class="disp-btn" style="color:#fbbf24" onclick="recordDispersion(\'long\')">▲ Long</button>'
+      +'<button class="disp-btn" style="color:#60a5fa" onclick="recordDispersion(\'right\')">D ▶</button>'
+      +'</div>'
+      +'</div>';
+  }
+
+  return '<div class="page fade-in">'
+    +'<div class="ph"><div class="ph-label">Caddie IA</div><div class="ph-title">Recommandation</div></div>'
+    // Distance
+    +'<div class="card">'
+    +'<div class="label">Distance au drapeau</div>'
+    +'<div style="display:flex;gap:8px;align-items:center">'
+    +'<input id="dist-in" type="number" class="txt-in" style="font-size:28px;font-weight:900;padding:10px;flex:1" placeholder="150" value="'+e(ST.shot.distance||'')+'" oninput="ST.shot.distance=this.value;ST.rec=null">'
+    +'<span style="font-size:16px;color:var(--t);font-weight:700">m</span>'
+    +'</div></div>'
+    // Vent
+    +'<div class="card">'
+    +'<div class="label">Vent</div>'
+    +'<div class="chips">'
+    +windOpts.map(function(w){return '<button class="chip'+(ST.shot.wind===w?' on':'')+'" onclick="ST.shot.wind=\''+w+'\';ST.rec=null;re()">'+windLbls[w]+'</button>';}).join('')
+    +'</div>'
+    // Surface
+    +'<div class="label" style="margin-top:4px">Surface</div>'
+    +'<div class="chips">'
+    +['fairway','rough','bunker','herbe_longue','wet','tee'].map(function(l){return '<button class="chip'+(ST.shot.lie===l?' on':'')+'" onclick="ST.shot.lie=\''+l+'\';ST.rec=null;re()">'+lieLbls[l]+'</button>';}).join('')
+    +'</div>'
+    // Temp + Dénivelé
+    +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">'
+    +'<div><div class="label">Température</div>'
+    +'<div style="display:flex;align-items:center;gap:6px">'
+    +'<button style="width:28px;height:28px;border-radius:7px;background:var(--b);border:1px solid #1a221a;color:#fff;font-size:16px;cursor:pointer" onclick="ST.shot.temp=Math.max(-10,(+ST.shot.temp||18)-1);ST.rec=null;re()">-</button>'
+    +'<span style="flex:1;text-align:center;font-weight:700;color:#fff">'+(ST.shot.temp||18)+'°</span>'
+    +'<button style="width:28px;height:28px;border-radius:7px;background:var(--b);border:1px solid #1a221a;color:#fff;font-size:16px;cursor:pointer" onclick="ST.shot.temp=Math.min(45,(+ST.shot.temp||18)+1);ST.rec=null;re()">+</button>'
+    +'</div></div>'
+    +'<div><div class="label">Dénivelé (m)</div>'
+    +'<div style="display:flex;align-items:center;gap:6px">'
+    +'<button style="width:28px;height:28px;border-radius:7px;background:var(--b);border:1px solid #1a221a;color:#fff;font-size:16px;cursor:pointer" onclick="ST.shot.slope=(+ST.shot.slope||0)-1;ST.rec=null;re()">-</button>'
+    +'<span style="flex:1;text-align:center;font-weight:700;color:#fff">'+(ST.shot.slope||0)+'m</span>'
+    +'<button style="width:28px;height:28px;border-radius:7px;background:var(--b);border:1px solid #1a221a;color:#fff;font-size:16px;cursor:pointer" onclick="ST.shot.slope=(+ST.shot.slope||0)+1;ST.rec=null;re()">+</button>'
+    +'</div></div>'
+    +'</div></div>'
+    // CTA
+    +'<button class="btn-green" style="margin-bottom:10px" onclick="ST.rec=calcRec();re()">🎯 Calculer</button>'
+    +recBlock
+    +'</div>';
+}
+
+function gpsHTML(){
+  var g=GPS, gd=g.greenDists;
+  var https=(location.protocol==='https:'||location.hostname==='localhost');
+  var tLabel={bunker:'🟡 Bunker',eau:'💧 Eau',arbres:'🌲 Arbres'};
+  var tColor={bunker:'#fbbf24',eau:'#60a5fa',arbres:'#4ade80'};
+  var accC=g.accuracy&&g.accuracy<=8?'var(--g)':g.accuracy<=20?'#fbbf24':'#f87171';
+
+  return '<div class="page fade-in">'
+    +'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">'
+    +'<div><div class="ph-label">Mood Golf</div><div class="ph-title">Caddie GPS</div></div>'
+    +(g.tracking?'<div style="display:flex;align-items:center;gap:5px;background:rgba(0,255,127,.08);border:1px solid rgba(0,255,127,.2);border-radius:100px;padding:5px 12px"><div style="width:7px;height:7px;border-radius:50%;background:var(--g);animation:pulse 1.5s infinite"></div><span style="font-size:11px;font-weight:700;color:var(--g)">LIVE</span></div>':'')
+    +'</div>'
+    +(!https?'<div class="alert-warn">⚠️ GPS actif uniquement sur Netlify (HTTPS). Déposez le ZIP sur netlify.com/drop pour activer.</div>':'')
+    +(g.error?'<div class="alert-err">'+e(g.error)+'<br><button class="btn-green" style="margin-top:8px" onclick="gpsStart()">Réessayer</button></div>':'')
+    +(!g.tracking&&!g.error?
+      '<div style="text-align:center;padding:24px 0">'
+      +'<div style="font-size:52px;margin-bottom:14px">📍</div>'
+      +'<div style="font-size:17px;font-weight:800;color:#fff;margin-bottom:6px">GPS Golf</div>'
+      +'<div style="font-size:12px;color:var(--t);margin-bottom:22px">Front · Milieu · Back du green<br>Obstacles proches · Club recommandé</div>'
+      +(https?'<button class="btn-green" onclick="gpsStart()">▶ Activer le GPS</button>':'')
+      +'</div>'
+    :
+      // TRACKING ACTIF
+      // Sélecteur trou
+      '<div class="hole-sel">'
+      +(ST.gs.holes||[]).slice(0,18).map(function(h,i){
+        return '<button class="hole-btn'+(g.holeIdx===i?' on':'')+'" onclick="gpsHole('+i+')">'+(i+1)+'</button>';
+      }).join('')+'</div>'
+      +(g.watching?'<div style="text-align:center;padding:20px"><div style="width:40px;height:40px;border-radius:50%;border:3px solid var(--g);border-top-color:transparent;animation:spin .8s linear infinite;margin:0 auto 12px"></div><div style="color:var(--t);font-size:12px">Acquisition GPS...</div></div>':'')
+      +(gd?
+        // DISTANCES GREEN
+        '<div class="card card-top" style="margin-bottom:10px">'
+        +'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">'
+        +'<div><div style="font-size:9px;color:var(--t);letter-spacing:2px;text-transform:uppercase">Trou '+(g.holeIdx+1)+'</div>'
+        +'<div style="font-size:13px;font-weight:700;color:#fff">Par '+((ST.gs.holes||[])[g.holeIdx]||{par:4}).par+'</div></div>'
+        +'<div style="display:flex;align-items:center;gap:5px">'
+        +'<div style="width:8px;height:8px;border-radius:50%;background:'+accC+'"></div>'
+        +'<span style="font-size:10px;color:var(--t)">±'+g.accuracy+'m</span></div>'
+        +'</div>'
+        // Milieu — chiffre géant
+        +'<div style="text-align:center;margin-bottom:16px">'
+        +'<div class="gps-sub">Milieu green</div>'
+        +'<div class="gps-mid">'+gd.mid+'<span style="font-size:20px;color:var(--t);margin-left:3px">m</span></div>'
+        +'</div>'
+        // Front / Back
+        +'<div class="grid2">'
+        +'<div style="background:var(--bg);border-radius:12px;padding:12px;text-align:center">'
+        +'<div style="font-size:8px;font-weight:700;letter-spacing:2px;color:#60a5fa;text-transform:uppercase;margin-bottom:4px">Avant green</div>'
+        +'<div style="font-size:28px;font-weight:900;color:#60a5fa;font-family:Inter,sans-serif;letter-spacing:-1px">'+gd.front+'<span style="font-size:11px;color:var(--t)">m</span></div>'
+        +'</div>'
+        +'<div style="background:var(--bg);border-radius:12px;padding:12px;text-align:center">'
+        +'<div style="font-size:8px;font-weight:700;letter-spacing:2px;color:#fb923c;text-transform:uppercase;margin-bottom:4px">Fond green</div>'
+        +'<div style="font-size:28px;font-weight:900;color:#fb923c;font-family:Inter,sans-serif;letter-spacing:-1px">'+gd.back+'<span style="font-size:11px;color:var(--t)">m</span></div>'
+        +'</div></div>'
+        +'<div style="text-align:center;margin-top:8px;font-size:10px;color:#1e261e">Profondeur green : '+gd.depth+'m</div>'
+        +'</div>'
+        // Club recommandé
+        +(g.clubRec?'<div class="card" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">'
+          +'<div><div class="label">Club recommandé</div>'
+          +'<div style="font-size:26px;font-weight:900;color:#fff">'+e(g.clubRec.name)+'</div>'
+          +'<div style="font-size:11px;color:var(--t)">Moy. '+g.clubRec.avg+'m · '+g.clubRec.accuracy+'%</div></div>'
+          +'<div style="font-size:22px;font-weight:900;color:var(--g)">'+gd.mid+'m</div>'
+          +'</div>':'')
+        // Obstacles
+        +(g.obstacles&&g.obstacles.length?
+          '<div class="card" style="margin-bottom:10px">'
+          +'<div class="label">Obstacles proches</div>'
+          +g.obstacles.map(function(o){
+            return '<div class="obs-row">'
+              +'<div style="display:flex;align-items:center;gap:8px">'
+              +'<span style="font-size:15px">'+(tLabel[o.t]||'⚠️').split(' ')[0]+'</span>'
+              +'<span style="font-size:12px;font-weight:600;color:'+(tColor[o.t]||'#fff')+'">'+(tLabel[o.t]||o.t).replace(/[^ ]+ /,'')+'</span>'
+              +'</div>'
+              +'<span style="font-size:16px;font-weight:800;color:#fff">'+o.d+'<span style="font-size:10px;color:var(--t)">m</span></span>'
+              +'</div>';
+          }).join('')
+          +'</div>'
+        :'')
+      :'<div class="card" style="text-align:center;padding:20px"><div style="color:var(--t);font-size:12px">Signal GPS en cours...</div></div>')
+      +'<button class="btn-ghost" onclick="gpsStop()">⏹ Arrêter le GPS</button>'
+    )
+    +'</div>';
+}
+
+function scoreHTML(){
+  var g=ST.gs, crl=gsCrl(), t=gsTotals();
+  var totalPar=(g.holes||[]).reduce(function(s,h){return s+(h.par||4);},0);
+  var dc=t.net-0;
+  var netColor=t.net<totalPar?'#4ade80':t.net===totalPar?'#60a5fa':'#fb923c';
+
+  if(g.view==='config'){
+    return '<div class="page fade-in">'
+      +'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">'
+      +'<div class="ph-title">Configuration</div>'
+      +'<button class="chip on" onclick="ST.gs.view=\'score\';re()">✓ Saisie score</button>'
+      +'</div>'
+      +'<div class="card"><div class="label">Handicap Index WHS</div>'
+      +'<div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">'
+      +'<button onclick="ST.gs.handicap=Math.max(-10,ST.gs.handicap-1);gsSaveAll();re()" style="width:36px;height:36px;border-radius:9px;background:var(--b);border:1px solid #1a221a;color:#fff;font-size:18px;cursor:pointer">-</button>'
+      +'<div style="flex:1;text-align:center;font-size:32px;font-weight:900;color:var(--g)">'+g.handicap+'</div>'
+      +'<button onclick="ST.gs.handicap=Math.min(54,ST.gs.handicap+1);gsSaveAll();re()" style="width:36px;height:36px;border-radius:9px;background:var(--b);border:1px solid #1a221a;color:#fff;font-size:18px;cursor:pointer">+</button>'
+      +'</div>'
+      +'<div style="font-size:11px;color:var(--t)">Course Handicap calculé : <strong style="color:var(--g)">'+gsCourseHandicap()+'</strong></div>'
+      +'</div>'
+      +'<div class="card"><div class="label">Parcours Gironde</div>'
+      +'<select onchange="gsCourseSelect(this.value)" style="width:100%;background:var(--bg);border:1px solid var(--b);border-radius:10px;padding:10px;font-size:13px;color:#fff;margin-bottom:8px">'
+      +'<option value="">— Choisir un parcours —</option>'
+      +(GIRONDE_COURSES||[]).map(function(c){return '<option value="'+c.id+'"'+(g.selectedCourseId===c.id?' selected':'')+'>'+e(c.name)+' ('+c.ville+')</option>';}).join('')
+      +'</select>'
+      +'<div style="font-size:10px;color:var(--t)">CR: '+g.courseRating+' · Slope: '+g.slopeRating+'</div>'
+      +'</div>'
+      +'<div class="card"><div class="label">Règles WHS 2024</div>'
+      +'<div style="font-size:11px;color:var(--t);line-height:1.8">'
+      +'• Différentiel = (Score ajusté − CR) × 113 / Slope<br>'
+      +'• Score max/trou = Par + 2 + coups rendus<br>'
+      +'• Index = moy. 8 meilleurs diff. sur 20 parties'
+      +'</div></div>'
+      +'<div class="card"><div class="label">Réinitialisation</div>'
+      +'<div style="display:flex;gap:8px">'
+      +'<button onclick="gsReset()" style="flex:1;background:rgba(248,113,113,.08);border:1px solid rgba(248,113,113,.2);color:#f87171;border-radius:10px;padding:10px;font-size:12px;cursor:pointer">Effacer partie</button>'
+      +'<button onclick="gsResetHistory()" style="flex:1;background:rgba(248,113,113,.08);border:1px solid rgba(248,113,113,.2);color:#f87171;border-radius:10px;padding:10px;font-size:12px;cursor:pointer">Historique ('+g.history.length+')</button>'
+      +'</div></div>'
+      +'</div>';
+  }
+
+  // Vue Saisie score
+  var rows=(g.holes||[]).map(function(h,i){
+    var cr=crl[i]||0, sc=parseInt(g.scores[i]);
+    var isActive=g.activeHole===i;
+    var result=(!isNaN(sc))?scoreResultat(h.par,sc,cr):null;
+    return '<div class="hole-row'+(isActive?' active':'')+'" onclick="ST.gs.activeHole='+i+';re()">'
+      +'<div class="hole-n">'+(i+1)+'</div>'
+      +'<div class="hole-par">'+h.par+'</div>'
+      +'<div class="hole-cr" style="color:var(--gold)">'+(cr>0?'+'+cr:'-')+'</div>'
+      +'<div class="score-ctrl">'
+      +'<button class="sc-btn" onclick="event.stopPropagation();gsChangeScore('+i+',-1)">-</button>'
+      +'<div class="sc-val">'+(isNaN(sc)?'':sc)+'</div>'
+      +'<button class="sc-btn" onclick="event.stopPropagation();gsChangeScore('+i+',1)">+</button>'
+      +'</div>'
+      +(result?'<div class="badge" style="background:'+result.bg+';color:'+result.col+'">'+result.icon+'</div>':'')
+      +'</div>';
+  }).join('');
+
+  return '<div class="page fade-in">'
+    +'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">'
+    +'<div><div style="font-size:9px;color:var(--g);letter-spacing:3px;text-transform:uppercase">WHS 2024</div>'
+    +'<div class="ph-title">Scorecard</div></div>'
+    +'<button class="chip'+(g.view==='config'?' on':'')+'" onclick="ST.gs.view=\'config\';re()">⚙ Config</button>'
+    +'</div>'
+    // Bandeau
+    +'<div class="bandeau">'
+    +'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">'
+    +'<span style="font-size:11px;color:var(--t)">HCP '+g.handicap+' · Course HCP <strong style="color:var(--g)">'+gsCourseHandicap()+'</strong></span>'
+    +'<span style="font-size:11px;color:var(--t)">'+t.holesPlayed+'/18 trous</span>'
+    +'</div>'
+    +'<div class="bi-grid">'
+    +'<div class="bi"><div class="bi-v">'+t.brut+'</div><div class="bi-l">Brut</div></div>'
+    +'<div class="bi"><div class="bi-v" style="color:'+netColor+'">'+t.net+'</div><div class="bi-l">Net</div></div>'
+    +'<div class="bi"><div class="bi-v" style="color:var(--g)">'+t.stb+'</div><div class="bi-l">Stb pts</div></div>'
+    +'<div class="bi"><div class="bi-v">'+Math.round(gsDiff()*10)/10+'</div><div class="bi-l">Diff.</div></div>'
+    +'</div>'
+    +'<button class="btn-green" onclick="gsValider()">✓ Enregistrer & Mettre à jour HCP</button>'
+    +'</div>'
+    // En-tête
+    +'<div style="display:flex;padding:0 12px;margin-bottom:4px">'
+    +'<div style="width:24px;font-size:8px;color:#1e261e">T</div>'
+    +'<div style="width:28px;font-size:8px;color:#1e261e">Par</div>'
+    +'<div style="width:28px;font-size:8px;color:var(--gold)">CR</div>'
+    +'<div style="margin-left:auto;font-size:8px;color:#1e261e;padding-right:4px">Score</div>'
+    +'</div>'
+    +rows
+    +'</div>';
+}
+
+function scoreResultat(par,brut,cr){
+  var d=brut-cr-par;
+  if(d<=-2)return{icon:'🦅',bg:'#1a1a2e',col:'#ffd700'};
+  if(d===-1)return{icon:'🐦',bg:'#052e16',col:'#4ade80'};
+  if(d===0) return{icon:'■',bg:'#172554',col:'#60a5fa'};
+  if(d===1) return{icon:'○',bg:'#431407',col:'#fb923c'};
+  if(d===2) return{icon:'○○',bg:'#450a0a',col:'#f87171'};
+  return{icon:'+'+d,bg:'#3b0606',col:'#ef4444'};
+}
+
+function calibHTML(){
+  var adding=ST.bagAdding;
+  var clubRows=(ST.clubs||[]).map(function(cl,i){
+    return '<div class="club-row">'
+      +'<div class="club-info">'
+      +'<div class="club-nm">'+e(cl.name)+'</div>'
+      +'<div class="club-dist">'+cl.avg+'m moy · '+cl.max+'m max · '+cl.accuracy+'% préc.</div>'
+      +'</div>'
+      +'<button class="del-btn" onclick="ST.clubs.splice('+i+',1);persist(\'cai4_clubs\',ST.clubs);re()">✕</button>'
+      +'</div>';
+  }).join('');
+
+  var addForm=adding?
+    '<div class="card" style="margin-bottom:10px">'
+    +'<div class="label">Nouveau club</div>'
+    +'<input id="cl-nm" class="txt-in" placeholder="Nom (ex: Fer 6)" style="margin-bottom:8px"/>'
+    +'<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px">'
+    +'<div><div class="label" style="font-size:8px">Moy (m)</div><input id="cl-avg" type="number" class="txt-in" placeholder="150"/></div>'
+    +'<div><div class="label" style="font-size:8px">Max (m)</div><input id="cl-max" type="number" class="txt-in" placeholder="165"/></div>'
+    +'<div><div class="label" style="font-size:8px">Préc (%)</div><input id="cl-acc" type="number" class="txt-in" placeholder="78"/></div>'
+    +'</div>'
+    +'<div style="display:flex;gap:8px">'
+    +'<button class="btn-ghost" style="flex:1" onclick="ST.bagAdding=false;re()">Annuler</button>'
+    +'<button class="btn-green" style="flex:1" onclick="bagAddClub()">Ajouter</button>'
+    +'</div></div>'
+  :'<button class="btn-ghost" style="margin-bottom:10px" onclick="ST.bagAdding=true;re()">+ Ajouter un club</button>';
+
+  return '<div class="page fade-in">'
+    +'<div class="ph"><div class="ph-label">Équipement</div><div class="ph-title">Mon Sac</div></div>'
+    +addForm
+    +'<div class="card">'+clubRows+'</div>'
+    +'</div>';
+}
+
+function bagAddClub(){
+  var nm=document.getElementById('cl-nm');
+  var avg=document.getElementById('cl-avg');
+  var max=document.getElementById('cl-max');
+  var acc=document.getElementById('cl-acc');
+  if(!nm||!nm.value.trim()){alert('Entrez un nom de club.');return;}
+  ST.clubs.push({
+    id:'c'+Date.now(),
+    name:nm.value.trim(),
+    avg:parseInt(avg.value)||150,
+    max:parseInt(max.value)||165,
+    accuracy:parseInt(acc.value)||75,
+    trajectory:'Droite'
+  });
+  ST.bagAdding=false;
+  persist('cai4_clubs',ST.clubs);re();
+}
+
+function coachHTML(){
+  var tab=ST.coachTab||'tips';
+  var tips={
+    tips:[
+      {t:'Tempo du swing',d:'Comptez 1-2-3 pour monter, pause en haut, puis descendez. Le rythme crée la puissance.'},
+      {t:'Position balle — Driver',d:'Balle sur le talon du pied gauche. Épaule droite légèrement basse. 60% du poids à droite.'},
+      {t:'Alignement',d:'Visez d\'abord le drapeau, posez le club derrière la balle, puis alignez les pieds parallèlement.'},
+      {t:'Grip neutre',d:'Le V formé par pouce et index doit pointer vers l\'épaule droite. Pression 5/10 — ni trop fort ni trop mou.'},
+      {t:'Chip depuis le rough',d:'Grip plus bas sur le club, stance fermé, balle au centre. Swing vertical pour minimiser l\'herbe.'},
+    ],
+    mental:[
+      {t:'Une balle à la fois',d:'Oubliez le score. Concentrez-vous uniquement sur le coup suivant. Le passé ne change pas.'},
+      {t:'Routine pré-shot',d:'2 pratiques derrière la balle, 1 regard vers la cible, adresse, 1 regard final, swing. Toujours la même.'},
+      {t:'Gérer la fatigue',d:'Après le trou 14, simplifiez : club plus long, swing 80%, visez le centre du green.'},
+    ],
+    swing:[
+      {t:'Takeaway (amorce)',d:'Commencez par tourner les épaules, pas les bras. Tête de club doit pointer vers le ciel à mi-hauteur.'},
+      {t:'Armement des poignets',d:'Poignets armés à 90° en haut du backswing. Le coude droit pointe vers le sol — pas vers l\'extérieur.'},
+      {t:'Transition',d:'La descente commence par les hanches, pas les épaules. Laissez les bras suivre le mouvement des hanches.'},
+      {t:'Impact',d:'Poids sur le pied gauche à l\'impact. Hanches ouvertes 30-40°. Tête derrière la balle.'},
+    ],
+    plan:[
+      {t:'Jouer les pourcentages',d:'Visez toujours la zone sûre, pas le drapeau. 15m au centre du green vaut mieux qu\'un bunker.'},
+      {t:'Vents latéraux',d:'Visez en amont du vent — laissez-le ramener la balle. Ne vous battez pas contre lui.'},
+      {t:'Eau devant le green',d:'Prenez toujours un club de plus. La penalité mentale d\'une balle à l\'eau tue votre carte.'},
+    ]
+  };
+  var current=tips[tab]||tips.tips;
+  return '<div class="page fade-in">'
+    +'<div class="ph"><div class="ph-label">Expertise</div><div class="ph-title">Coach Mood</div></div>'
+    +'<div class="coach-tabs">'
+    +['tips','mental','swing','plan'].map(function(t){
+      var lbl={tips:'Conseils',mental:'Mental',swing:'Swing',plan:'Stratégie'}[t];
+      return '<button class="coach-tab'+(tab===t?' on':'')+'" onclick="ST.coachTab=\''+t+'\';re()">'+lbl+'</button>';
+    }).join('')+'</div>'
+    +current.map(function(tip){
+      return '<div class="tip-card"><div style="font-size:13px;font-weight:700;color:#fff;margin-bottom:4px">'+tip.t+'</div><div style="font-size:12px;color:var(--t);line-height:1.6">'+tip.d+'</div></div>';
+    }).join('')
+    +'</div>';
+}
+
+function compHTML(){
+  var fmt=COMP.format;
+  var FL={stableford:'Stableford',strokeplay:'Stroke Play',matchplay:'Match Play',
+          scramble:'Scramble',greensome:'Greensome',foursome:'Foursome'};
+  var par=(ST.gs.holes||[]).reduce(function(s,h){return s+(h.par||4);},0);
+  var slope=ST.gs.slopeRating||113, cr=ST.gs.courseRating||72;
+
+  if(!COMP.active&&!(COMP.round&&COMP.round.results)){
+    return '<div class="page fade-in">'
+      +'<div class="ph"><div class="ph-label">Multi-joueurs</div><div class="ph-title">Compétition</div></div>'
+      +'<div class="label">Format</div>'
+      +'<div class="fmt-grid">'
+      +['stableford','strokeplay','matchplay','scramble','greensome','foursome'].map(function(f){
+        var a=fmt===f;
+        return '<button class="chip'+(a?' on':'')+'" style="text-align:center" onclick="COMP.format=this.dataset.f;compSave();re()" data-f="'+f+'">'+FL[f]+'</button>';
+      }).join('')+'</div>'
+      +'<div class="label">Trous</div>'
+      +'<div class="chips">'
+      +[9,18].map(function(n){return '<button class="chip'+(COMP.holes===n?' on':'')+'" onclick="COMP.holes='+n+';compSave();re()">'+n+' trous</button>';}).join('')
+      +'</div>'
+      +'<div class="label">Joueurs</div>'
+      +'<div class="pl-row" style="background:rgba(0,255,127,.05);border-color:rgba(0,255,127,.2)">'
+      +'<div><div style="font-size:13px;font-weight:700;color:#fff">'+(ST.player.firstName||'Vous')+'</div>'
+      +'<div style="font-size:10px;color:var(--t)">Index '+ST.gs.handicap+'</div></div>'
+      +'<span style="font-size:9px;color:var(--g);font-weight:700">VOUS</span>'
+      +'</div>'
+      +(COMP.players||[]).map(function(p){
+        return '<div class="pl-row">'
+          +'<div><div style="font-size:13px;font-weight:700;color:#fff">'+e(p.name)+'</div>'
+          +'<div style="font-size:10px;color:var(--t)">Index '+p.index+' · PH '+calculatePlayingHandicap(p.index,slope,cr,par)+'</div></div>'
+          +'<button onclick="compRemovePlayer(this.dataset.id)" data-id="'+p.id+'" style="background:rgba(248,113,113,.08);border:1px solid rgba(248,113,113,.2);color:#f87171;border-radius:8px;padding:5px 10px;font-size:11px;cursor:pointer">✕</button>'
+          +'</div>';
+      }).join('')
+      +(ST.compAddMode?
+        '<div class="card">'
+        +'<input id="comp-nm" class="txt-in" placeholder="Prénom" style="margin-bottom:8px"/>'
+        +'<input id="comp-ix" type="number" step="0.1" class="txt-in" placeholder="Index WHS" style="margin-bottom:10px"/>'
+        +'<div style="display:flex;gap:8px">'
+        +'<button class="btn-ghost" style="flex:1" onclick="ST.compAddMode=false;re()">Annuler</button>'
+        +'<button class="btn-green" style="flex:1" onclick="compAddFromForm()">Ajouter</button>'
+        +'</div></div>'
+      :'<button class="btn-ghost" style="margin-bottom:12px" onclick="ST.compAddMode=true;re()">+ Ajouter un joueur</button>')
+      +'<button class="btn-green" onclick="compStart()">Démarrer la compétition →</button>'
+      +'</div>';
+  }
+
+  if(COMP.active&&COMP.round){
+    var pars=(COMP.round.course||{}).pars||(ST.gs.holes||[]).map(function(h){return h.par;});
+    var allP=[{id:'main',name:ST.player.firstName||'Vous',ph:gsCourseHandicap()}]
+      .concat((COMP.players||[]).map(function(p){
+        return {id:p.id,name:p.name,ph:calculatePlayingHandicap(p.index,slope,cr,par)};
+      }));
+    var actId=COMP.round.activePlayer||'main';
+    var liveR=allP.map(function(pl){
+      var sc=pl.id==='main'?ST.gs.scores:(COMP.round.scores[pl.id]||[]);
+      var crl2=pars.map(function(p2,i){return gsCR(pl.ph,i+1);});
+      var stbPts=0,brutTotal=0,netTotal=0;
+      sc.forEach(function(s,i){
+        var b=parseInt(s);
+        if(!isNaN(b)){
+          stbPts   += stablefordPoints(pars[i]||4,b,crl2[i]||0);
+          brutTotal+= b;
+          netTotal += b-(crl2[i]||0);
+        }
+      });
+      return {id:pl.id,name:pl.name,ph:pl.ph,stbPoints:stbPts,scoreBrut:brutTotal,scoreNet:netTotal,scores:sc,crl:crl2};
+    });
+    var ranked=rankPlayers(liveR,fmt);
+    var actR=liveR.find(function(r){return r.id===actId;})||liveR[0];
+    var medals=['🥇','🥈','🥉'];
+
+    return '<div class="page fade-in">'
+      +'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">'
+      +'<div><div style="font-size:9px;color:var(--g);letter-spacing:3px;text-transform:uppercase">'+FL[fmt]+' · '+COMP.holes+'T</div>'
+      +'<div class="ph-title">Compétition</div></div>'
+      +'<button class="btn-green" style="width:auto;padding:8px 14px;font-size:11px" onclick="compFinishBtn()">✓ Fin</button>'
+      +'</div>'
+      // Classement
+      +'<div class="card" style="margin-bottom:10px">'
+      +'<div class="label">Classement live</div>'
+      +ranked.map(function(p,i){
+        var val=fmt==='stableford'
+        ? p.stbPoints+'pts'
+        : (fmt==='strokeplay'
+           ? (p.scoreNet!==undefined?p.scoreNet+' net ('+p.scoreBrut+' brut)':'—')
+           : p.scoreBrut||'—');
+        return '<div class="rank-row">'
+          +'<span class="medal">'+(medals[i]||'')+'</span>'
+          +'<div style="flex:1"><div style="font-size:13px;font-weight:700;color:#fff">'+e(p.name)+'</div>'
+          +'<div style="font-size:10px;color:var(--t)">PH '+p.ph+'</div></div>'
+          +'<div style="font-size:18px;font-weight:900;color:'+(i===0?'var(--g)':'#fff')+'">'+val+'</div>'
+          +'</div>';
+      }).join('')+'</div>'
+      // Sélecteur joueur
+      +'<div class="chips" style="margin-bottom:10px">'
+      +allP.map(function(p){
+        var a=actId===p.id;
+        return '<button class="chip'+(a?' on':'')+'" onclick="COMP.round.activePlayer=this.dataset.id;compSave();re()" data-id="'+p.id+'">'+e(p.name)+'</button>';
+      }).join('')+'</div>'
+      // Scorecard
+      +'<div class="card">'
+      +'<div class="score-row-h" style="border-bottom:1px solid var(--b);padding-bottom:6px;margin-bottom:4px">'
+      +'<div style="font-size:8px;color:#1e261e;text-align:center">T</div>'
+      +'<div style="font-size:8px;color:#1e261e;text-align:center">Par</div>'
+      +'<div style="font-size:8px;color:var(--gold);text-align:center">CR</div>'
+      +'<div style="font-size:8px;color:#1e261e;text-align:center">Score</div>'
+      +'<div style="font-size:8px;color:#1e261e;text-align:center">Pts</div>'
+      +'</div>'
+      +pars.slice(0,COMP.holes).map(function(p2,i){
+        var sc=(actR.scores[i])||'';
+        var cr2=actR.crl[i]||0;
+        var pts=sc?stablefordPoints(p2,parseInt(sc),cr2):'';
+        var ptC=pts>=3?'var(--g)':pts===2?'#60a5fa':pts===1?'#fb923c':'#f87171';
+        return '<div class="score-row-h">'
+          +'<div style="font-size:10px;font-weight:700;color:var(--t);text-align:center">'+(i+1)+'</div>'
+          +'<div style="font-size:10px;color:#1e261e;text-align:center">'+p2+'</div>'
+          +'<div style="font-size:9px;color:var(--gold);text-align:center">'+(cr2>0?'+'+cr2:'-')+'</div>'
+          +'<div style="display:flex;justify-content:center;gap:3px">'
+          +'<button onclick="compScoreMinus('+i+')" style="width:25px;height:25px;border-radius:6px;background:var(--b);border:1px solid #1a221a;color:#fff;font-size:13px;cursor:pointer">-</button>'
+          +'<div style="min-width:25px;height:25px;border-radius:6px;background:var(--s);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;color:#fff">'+sc+'</div>'
+          +'<button onclick="compScorePlus('+i+')" style="width:25px;height:25px;border-radius:6px;background:var(--b);border:1px solid #1a221a;color:#fff;font-size:13px;cursor:pointer">+</button>'
+          +'</div>'
+          +'<div style="font-size:12px;font-weight:800;text-align:center;color:'+ptC+'">'+(pts!==''?pts+'p':'')+'</div>'
+          +'</div>';
+      }).join('')
+      +'</div>'
+      +'</div>';
+  }
+
+  // Résultats
+  return '<div class="page fade-in">'
+    +'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">'
+    +'<div class="ph-title">Résultats '+FL[fmt]+'</div>'
+    +'<button class="btn-ghost" style="width:auto" onclick="compReset()">Nouvelle</button>'
+    +'</div>'
+    +(COMP.round&&COMP.round.results?COMP.round.results.map(function(p,i){
+      var medals=['🥇','🥈','🥉'];
+      var mainVal='';
+      var subVal='';
+      if(fmt==='stableford'){
+        mainVal=p.stbPoints+'<span style="font-size:13px;color:var(--t)">pts</span>';
+        subVal='Net: '+p.scoreNet+' · Brut: '+p.scoreBrut;
+      } else {
+        mainVal=p.scoreNet+'<span style="font-size:13px;color:var(--t)"> net</span>';
+        subVal='Brut: '+p.scoreBrut+' · PH: '+p.ph;
+      }
+      return '<div class="card" style="border-color:'+(i===0?'rgba(0,255,127,.3)':'var(--b)')+';margin-bottom:8px">'
+        +'<div style="display:flex;align-items:center;justify-content:space-between">'
+        +'<div style="display:flex;align-items:center;gap:10px">'
+        +'<span style="font-size:22px">'+(medals[i]||'')+'</span>'
+        +'<div>'
+        +'<div style="font-size:15px;font-weight:800;color:#fff">'+e(p.name)+'</div>'
+        +'<div style="font-size:10px;color:var(--t)">Index '+p.index+' · PH '+p.ph+'</div>'
+        +'<div style="font-size:11px;color:var(--t);margin-top:2px">'+subVal+'</div>'
+        +(p.differential!==null&&p.differential!==undefined?'<div style="font-size:10px;color:var(--g);margin-top:1px">Différentiel WHS: '+p.differential+'</div>':'')
+        +'</div>'
+        +'</div>'
+        +'<div style="font-family:Inter,sans-serif;font-size:26px;font-weight:900;color:'+(i===0?'var(--g)':'#fff')+'">'+mainVal+'</div>'
+        +'</div>'
+        +'</div>';
+    }).join(''):'<div style="color:var(--t);text-align:center;padding:20px">Aucun résultat</div>')
+    +'</div>';
+}
+
+function profileHTML(){
+  var p=ST.player;
+  if(ST.profEdit){
+    var d=ST.profDraft;
+    return '<div class="page fade-in">'
+      +'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">'
+      +'<div class="ph-title">Modifier</div>'
+      +'<button class="chip on" onclick="saveProfile()">✓ Sauvegarder</button>'
+      +'</div>'
+      +'<div class="card">'
+      +'<div class="label">Prénom</div>'
+      +'<input id="pf-fn" class="txt-in" value="'+e(d.firstName||'')+'" style="margin-bottom:10px" placeholder="Prénom"/>'
+      +'<div class="label">Nom</div>'
+      +'<input id="pf-ln" class="txt-in" value="'+e(d.lastName||'')+'" style="margin-bottom:10px" placeholder="Nom"/>'
+      +'</div>'
+      +'<div class="card">'
+      +'<div class="label">Handicap Index WHS</div>'
+      +'<input type="range" class="hcp-slider" min="-10" max="54" step="0.1" value="'+(d.handicap||18)+'" oninput="ST.profDraft.handicap=parseFloat(this.value);document.getElementById(\'hcp-disp\').textContent=this.value;"/>'
+      +'<div style="text-align:center;margin-top:6px;font-size:24px;font-weight:900;color:var(--g)" id="hcp-disp">'+(d.handicap||18)+'</div>'
+      +'</div>'
+      +'<button class="btn-ghost" onclick="ST.profEdit=false;ST.profDraft=null;re()">Annuler</button>'
+      +'</div>';
+  }
+
+  var histRows=(ST.gs.history||[]).slice(0,10).map(function(h){
+    return '<div style="display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid #0a0e0a">'
+      +'<div><div style="font-size:12px;font-weight:700;color:#fff">'+h.brut+' brut</div>'
+      +'<div style="font-size:10px;color:var(--t)">'+h.date+(h.parcours?' · '+h.parcours:'')+'</div></div>'
+      +'<div style="text-align:right">'
+      +'<div style="font-size:12px;font-weight:700;color:var(--g)">'+h.diff+'</div>'
+      +'<div style="font-size:10px;color:var(--t)">différentiel</div>'
+      +'</div></div>';
+  }).join('');
+
+  return '<div class="page fade-in">'
+    +'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">'
+    +'<div class="ph-title">Profil</div>'
+    +'<button class="chip" onclick="ST.profEdit=true;ST.profDraft=clone(ST.player);ST.profDraft.handicap=ST.gs.handicap;re()">✏ Modifier</button>'
+    +'</div>'
+    +'<div class="card" style="display:flex;align-items:center;gap:14px;margin-bottom:10px">'
+    +'<div class="avatar">'+((p.firstName||'?')[0]||'?')+'</div>'
+    +'<div><div style="font-size:18px;font-weight:800;color:#fff">'+(p.firstName||'Joueur')+' '+(p.lastName||'')+'</div>'
+    +'<div style="font-size:13px;color:var(--t)">'+(p.course||'Parcours non défini')+'</div>'
+    +'<div style="font-size:22px;font-weight:900;color:var(--g);margin-top:4px">'+ST.gs.handicap+' <span style="font-size:11px;color:var(--t);font-weight:600">HCP</span></div>'
+    +'</div></div>'
+    +'<div class="card">'
+    +'<div class="label">Historique WHS ('+((ST.gs.history||[]).length)+' parties)</div>'
+    +(histRows||'<div style="color:var(--t);text-align:center;padding:10px;font-size:12px">Aucune partie enregistrée</div>')
+    +'</div>'
+    +'</div>';
+}
+
+function saveProfile(){
+  var fn=document.getElementById('pf-fn');
+  var ln=document.getElementById('pf-ln');
+  if(!ST.profDraft)return;
+  if(fn)ST.profDraft.firstName=fn.value;
+  if(ln)ST.profDraft.lastName=ln.value;
+  ST.player=clone(ST.profDraft);
+  ST.gs.handicap=ST.player.handicap||ST.gs.handicap;
+  persist('cai4_player',ST.player);
+  gsSaveAll();
+  ST.profEdit=false;ST.profDraft=null;re();
+}
+
+
+// ══════════════════════════════════════════════════
+// MOTEUR — render, navigation, swipe, tick
+// ══════════════════════════════════════════════════
+
+function render(){
+  var scr=document.getElementById('screen');
+  if(!scr)return;
+  try{
+    var html='';
+    if(curTab==='home')   html=homeHTML();
+    else if(curTab==='shot')   html=shotHTML();
+    else if(curTab==='score')  html=scoreHTML();
+    else if(curTab==='calib')  html=calibHTML();
+    else if(curTab==='gps')    html=gpsHTML();
+    else if(curTab==='comp')   html=compHTML();
+    else if(curTab==='coach')  html=coachHTML();
+    else if(curTab==='profile')html=profileHTML();
+    scr.innerHTML=html;
+  }catch(err){
+    scr.innerHTML='<div style="padding:20px;color:#f87171">Erreur: '+err.message+'</div>';
+  }
+  tick();
+}
+
+function re(){render();}
+
+function go(id){
+  if(id===curTab)return;
+  curTab=id;
+  document.querySelectorAll('.tab').forEach(function(b){
+    b.classList.toggle('on', b.dataset.t===id);
+  });
+  var scr=document.getElementById('screen');
+  if(scr)scr.scrollTop=0;
+  render();
+}
+
+function tick(){
+  var now=new Date();
+  var cl=document.getElementById('sb-time');
+  if(cl)cl.textContent=pad(now.getHours())+':'+pad(now.getMinutes());
+  var hcp=document.getElementById('sb-hcp');
+  if(hcp)hcp.textContent='HCP '+ST.gs.handicap;
+  // Dots
+  var dots=document.getElementById('dots');
+  if(dots){
+    dots.innerHTML=TABS.map(function(t){
+      return '<div class="dot'+(t===curTab?' on':'')+'" onclick="go(\''+t+'\')" title="'+t+'"></div>';
+    }).join('');
+  }
+}
+
+// ── Swipe ──
+var _sx=0,_sy=0,_st=0,_lock=false;
+
+function initSwipe(){
+  var scr=document.getElementById('screen');
+  if(!scr||scr._sw)return;
+  scr._sw=true;
+  scr.addEventListener('touchstart',function(e){
+    var t=e.touches[0];_sx=t.clientX;_sy=t.clientY;_st=Date.now();_lock=false;
+  },{passive:true});
+  scr.addEventListener('touchmove',function(e){
+    if(_lock)return;
+    if(Math.abs(e.touches[0].clientY-_sy)>Math.abs(e.touches[0].clientX-_sx)*1.4)_lock=true;
+  },{passive:true});
+  scr.addEventListener('touchend',function(e){
+    if(_lock)return;
+    var dx=e.changedTouches[0].clientX-_sx;
+    var dy=e.changedTouches[0].clientY-_sy;
+    if(Math.abs(dx)<55||Math.abs(dx)<Math.abs(dy)*1.4||Date.now()-_st>380)return;
+    var idx=TABS.indexOf(curTab);
+    if(dx<0&&idx<TABS.length-1)goSwipe(TABS[idx+1],'left');
+    else if(dx>0&&idx>0)goSwipe(TABS[idx-1],'right');
+  },{passive:true});
+}
+
+function goSwipe(id,dir){
+  if(id===curTab)return;
+  var scr=document.getElementById('screen');
+  if(!scr){go(id);return;}
+  scr.style.transition='transform .18s ease,opacity .18s';
+  scr.style.transform=dir==='left'?'translateX(-14px)':'translateX(14px)';
+  scr.style.opacity='0';
+  setTimeout(function(){
+    go(id);
+    scr.style.transition='none';
+    scr.style.transform=dir==='left'?'translateX(14px)':'translateX(-14px)';
+    scr.style.opacity='0';
+    requestAnimationFrame(function(){
+      requestAnimationFrame(function(){
+        scr.style.transition='transform .18s ease,opacity .18s';
+        scr.style.transform='translateX(0)';
+        scr.style.opacity='1';
+      });
+    });
+  },130);
+}
+
+// ── Démarrage ──
+function hideLoader(){
+  var L=document.getElementById('loader');
+  if(L&&L.style.display!=='none'){
+    L.style.opacity='0';
+    L.style.pointerEvents='none';
+    setTimeout(function(){L.style.display='none';},550);
+  }
+}
+
+function start(){
+  var scr=document.getElementById('screen');
+  if(!scr){setTimeout(start,30);return;}
+  render();
+  initSwipe();
+  setTimeout(hideLoader,1400);
+  setTimeout(hideLoader,3500); // sécurité
+}
+
+// Lancer
+start();
+setInterval(tick,15000);
+
+
+
+
+
+
+
+
+</script>
+</body>
+</html>
